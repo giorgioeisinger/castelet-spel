@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Le trésor du Castelet</title>
+<meta name="claude:search" content="Een speurtochtspel voor kinderen van 6 tot 9 jaar dat zich afspeelt op een camping aan een rivier in de Ardèche. Het kind loopt met een poppetje over een getekende campingkaart met genummerde staanplaatsen, praat Frans met figuren bij de receptie, bar, het zwembad, de mini-club en de rivier, en verzamelt stukjes van een schatkaart. Ook ritjes naar bakker, supermarkt, markt, restaurant en treintje. Taal-leerspel met spraakherkenning, zoals een kinder-avonturenspel.">
+<meta name="theme-color" content="#3fb0f0">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--sky:#3fb0f0;--ink:#1b2440;--sun:#ffc83d;--red:#ff4b3e;--blue:#2463eb;--soft:#5a6482;--paper:#fffaf0}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:#5d8f3c;color:var(--ink);font:17px/1.45 Nunito,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none}
+h1,h2,h3,.f{font-family:Fredoka,Nunito,system-ui,sans-serif;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+#app{display:grid;grid-template-rows:auto 1fr;height:100%}
+.hud{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:var(--sky);color:#fff;padding:8px max(10px,env(safe-area-inset-right)) 8px max(10px,env(safe-area-inset-left));padding-top:max(8px,env(safe-area-inset-top));box-shadow:0 3px 0 rgba(0,0,0,.12);z-index:3}
+.who{display:flex;align-items:center;gap:8px;font-family:Fredoka;font-weight:700;font-size:21px;min-height:44px}
+.who svg{width:40px;height:40px}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{background:#fff;color:var(--ink);border-radius:99px;padding:4px 12px;font-weight:800;min-height:44px;display:flex;align-items:center;gap:6px;font-size:16px}
+.pill b{font-family:Fredoka;font-size:20px}
+.mini{display:grid;grid-template-columns:repeat(3,9px);gap:2px}
+.mini i{width:9px;height:9px;border-radius:2px;background:#d9dde8}
+.mini i.on{background:#e0a526}
+#box{position:relative;overflow:hidden}
+#wrap{position:absolute;inset:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#map{display:block}
+.ctl{position:absolute;right:12px;bottom:max(14px,env(safe-area-inset-bottom));display:grid;gap:8px;z-index:2}
+.ctl button{width:52px;height:52px;border-radius:50%;background:#fff;font-size:26px;font-weight:800;box-shadow:0 4px 0 rgba(0,0,0,.2);display:grid;place-items:center}
+.tip{position:absolute;left:12px;right:76px;bottom:max(14px,env(safe-area-inset-bottom));background:rgba(27,36,64,.92);color:#fff;border-radius:18px;padding:10px 14px;font-weight:800;z-index:2;display:flex;gap:10px;align-items:center}
+.tip[hidden]{display:none}
+.tip button{flex:none;min-height:44px;padding:0 14px;border-radius:99px;background:var(--sun);color:var(--ink)}
+.loc{cursor:pointer}
+.loc .ring{transition:transform .2s}
+@keyframes bob{50%{transform:translateY(-10px)}}
+.loc.new .bob{animation:bob 1.6s ease-in-out infinite}
+.pitch{cursor:pointer}
+.picking .pitch rect{stroke:#ffd23f}
+#me.walk .legs{animation:bob .3s infinite}
+
+/* overlay scene */
+.ov{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;background:var(--paper);animation:pop .25s}
+@keyframes pop{from{opacity:0;transform:scale(.97)}}
+.stage{position:relative;flex:0 0 auto;height:min(38vh,330px);background:var(--bg,#bde6ff);display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+.stage .deco{position:absolute;inset:0}
+.stage .char{position:relative;height:92%;max-width:70%}
+.stage .close{position:absolute;top:max(10px,env(safe-area-inset-top));left:10px;width:52px;height:52px;border-radius:50%;background:#fff;font-size:24px;font-weight:800;box-shadow:0 3px 0 rgba(0,0,0,.2);z-index:2}
+.stage .ttl{position:absolute;top:max(14px,env(safe-area-inset-top));right:12px;left:72px;text-align:right;font-family:Fredoka;font-weight:700;font-size:clamp(22px,5vw,30px);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.25);z-index:1}
+.prog{position:absolute;bottom:10px;left:0;right:0;display:flex;justify-content:center;gap:6px;z-index:1}
+.prog i{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.5)}
+.prog i.on{background:#fff}
+.panel{flex:1;overflow:auto;padding:18px max(16px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+.bub{background:#fff;border-radius:24px;padding:16px 20px;box-shadow:0 4px 0 rgba(0,0,0,.08);border:3px solid #eadfca;max-width:560px;width:100%;position:relative}
+.bub::before{content:"";position:absolute;top:-14px;left:50%;margin-left:-12px;border:12px solid transparent;border-top:0;border-bottom:14px solid #eadfca}
+.bub .fr{font-family:Fredoka;font-weight:600;font-size:clamp(24px,6vw,32px);line-height:1.15}
+.bub .nl{color:var(--soft);font-weight:800;font-size:15px;margin-top:6px}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.btn{min-height:56px;padding:0 24px;border-radius:99px;background:var(--blue);color:#fff;font-family:Fredoka;font-weight:600;font-size:21px;box-shadow:0 5px 0 rgba(0,0,0,.2);display:inline-flex;align-items:center;gap:8px}
+.btn.alt{background:#fff;color:var(--ink);border:3px solid #e3e0d6;box-shadow:0 4px 0 rgba(0,0,0,.08)}
+.btn.sun{background:var(--sun);color:var(--ink)}
+.btn.sm{min-height:44px;font-size:16px;padding:0 16px}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.ico{width:26px;height:26px}
+.mic{width:120px;height:120px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;box-shadow:0 7px 0 #b22a20}
+.mic svg{width:56px;height:56px}
+.mic.on{animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 7px 0 #b22a20,0 0 0 18px rgba(255,75,62,.25)}}
+.heard{font-size:14px;color:var(--soft);min-height:20px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;width:min(100%,520px)}
+.opt{min-height:118px;border-radius:24px;background:#fff;border:3px solid #eadfca;font-size:56px;box-shadow:0 5px 0 rgba(0,0,0,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;line-height:1}
+.opt small{font-size:15px;font-weight:800;color:var(--soft)}
+.opt.good{border-color:#2fa84f;background:#dcffd6}
+.opt.bad{opacity:.35;animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.coin{display:grid;place-items:center;width:84px;height:84px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a0,#e0a526 70%);border:5px solid #c58a12;font-family:Fredoka;font-weight:700;font-size:28px;color:#6b4a00}
+.act{font-size:110px;line-height:1}
+.pts{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);font-family:Fredoka;font-weight:700;font-size:56px;color:#fff;text-shadow:0 3px 0 #c58a12,0 0 20px #e0a526;z-index:40;pointer-events:none;animation:up 1.2s forwards}
+@keyframes up{to{transform:translate(-50%,-160%);opacity:0}}
+.conf{position:fixed;top:-20px;width:12px;height:18px;border-radius:3px;z-index:41;pointer-events:none;animation:fall 1.8s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.fb{font-family:Fredoka;font-weight:700;font-size:26px;min-height:32px}
+.fb.ok{color:#2fa84f}.fb.no{color:#d9822b}
+.parent{font-size:15px;color:var(--soft);text-decoration:underline;min-height:44px;padding:0 10px}
+
+/* setup + sheets */
+.sheet{position:fixed;inset:0;z-index:30;background:rgba(10,20,40,.55);display:grid;place-items:end center}
+.card{background:var(--paper);width:min(100%,560px);max-height:92%;overflow:auto;border-radius:28px 28px 0 0;padding:22px max(18px,env(safe-area-inset-right)) max(22px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));display:grid;gap:14px;text-align:center}
+.card h2{font-size:clamp(26px,6vw,34px)}
+.card p{margin:0}
+.card input{font:inherit;font-size:22px;text-align:center;padding:12px 14px;border-radius:16px;border:3px solid #e3e0d6;background:#fff;width:100%}
+.sw{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.sw button{width:62px;height:62px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 3px #e3e0d6}
+.sw button[aria-pressed=true]{box-shadow:0 0 0 4px var(--ink)}
+.ages button,.kinds button{min-width:84px;min-height:84px;border-radius:22px;background:#fff;border:3px solid #e3e0d6;font-family:Fredoka;font-weight:700;font-size:34px}
+.kinds button{font-size:16px;display:grid;justify-items:center;gap:2px;padding:8px}
+.kinds svg{width:64px;height:48px}
+.tmap{width:min(100%,340px);margin:0 auto;display:block}
+.left{text-align:left}
+.left ul{padding-left:20px;margin:6px 0}.left li{margin:4px 0}
+.note{font-size:14px;color:var(--soft)}
+.tog{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;text-align:left;font-weight:800;border-bottom:2px solid #eee6d4}
+.tog input{width:28px;height:28px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.conf{display:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="hud">
+    <button class="who" id="who" aria-label="Instellingen"><span id="whoPic"></span><span id="whoName">Le Castelet</span></button>
+    <div class="pills">
+      <span class="pill" title="Punten">⭐ <b id="pts">0</b></span>
+      <button class="pill" id="pcs" title="Stukjes schatkaart"><span class="mini" id="mini"></span><b id="pcn">0/9</b></button>
+    </div>
+  </div>
+  <div id="box">
+    <div id="wrap"><div id="mapHost"></div></div>
+    <div class="tip" id="tip" hidden></div>
+    <div class="ctl">
+      <button id="zin" aria-label="Inzoomen">+</button>
+      <button id="zout" aria-label="Uitzoomen">−</button>
+      <button id="me-btn" aria-label="Naar mij">◎</button>
+    </div>
+  </div>
+</div>
+<div id="layer"></div>
+
+<script>
+{
+/* ---------- data from the campsite's own plan (brochure 2025) ---------- */
+const PITCH_RAW="63:827:168,64:950:228,65:1022:276,66:1050:335,67:1092:385,62:928:308,57:780:315,56:782:428,60:908:386,61:986:373,58:917:446,59:1002:428,55:795:638,52:882:645,51:952:663,54:795:750,53:890:752,50:955:795,49:860:884,48:848:957,30:988:1014,47:848:1037,31:921:1086,29:1000:1086,14:1080:1080,13:1180:1093,46:848:1112,32:931:1185,28:995:1185,15:1080:1158,12:1180:1182,45:848:1210,16:1080:1236,11:1180:1264,33:929:1275,27:989:1275,17:1080:1317,10:1169:1346,44:848:1306,43:848:1396,34:934:1376,26:995:1376,18:1080:1389,42:847:1530,9:1124:1506,1:1197:1505,41:845:1601,25:989:1578,8:1121:1588,2:1192:1591,35:927:1651,24:986:1651,19:1059:1635,40:846:1671,7:1115:1677,3:1189:1675,36:927:1733,23:986:1733,20:1055:1724,39:846:1741,6:1114:1755,4:1185:1760,38:846:1818,37:927:1815,22:986:1815,21:1055:1811,5:1110:1827";
+const PITCHES=PITCH_RAW.split(',').map(s=>s.split(':').map(Number));
+const MH=[50,51,52,63,64,65,66,67];
+const pitchXY=n=>{const p=PITCHES.find(p=>p[0]===n);return p?[p[1],p[2]]:[1150,960]};
+
+/* walking network on the campsite paths */
+const NODES={gate:[1300,955],r1:[1150,905],r2:[1020,905],acc:[1080,935],bar:[1225,935],pool:[1178,895],pet:[1275,890],c1:[1030,760],mc:[1050,610],m0:[1040,520],x1:[840,520],x2:[840,900],x3:[960,1000],a1:[887,1000],b1:[1037,1000],b2:[1127,1000],l0:[740,1440],l1:[887,1440],l2:[1037,1440],l3:[1127,1440],san:[982,1440],w1:[700,560],jeux:[690,760],m3:[760,880],ms:[720,1160],fit:[640,1420],riv:[520,1080],m2:[720,1650],pump:[660,1760],n1:[840,250],n2:[980,160],n3:[1150,300],bt1:[887,1870],bt2:[1025,1870],bt3:[1155,1870],t1:[887,1180],t2:[1037,1180],t3:[1127,1180],u1:[887,1650],u2:[1025,1650],u3:[1155,1650]};
+const EDGES="gate-r1 r1-r2 r1-acc r1-bar r1-pool pool-pet bar-pet r2-acc r2-c1 c1-mc mc-m0 m0-x1 x1-x2 x2-x3 r2-x3 x3-a1 x3-b1 b1-b2 a1-t1 t1-l1 b1-t2 t2-l2 b2-t3 t3-l3 l1-l2 l2-l3 l1-l0 l0-fit l0-ms ms-riv riv-jeux jeux-w1 w1-x1 jeux-m3 m3-x2 l2-san l1-u1 l2-u2 l3-u3 u1-bt1 u2-bt2 u3-bt3 bt1-bt2 bt2-bt3 l0-m2 m2-pump m2-u1 x1-n1 n1-n2 n2-n3 ms-t1".split(' ').map(e=>e.split('-'));
+
+/* characters */
+const CH={
+ camille:{n:'Camille',skin:'#f3c9a8',hair:'#7a4321',st:'long',shirt:'#2a9d8f',acc:'badge',p:1.15},
+ hugo:{n:'Hugo',skin:'#e6b48d',hair:'#2b1d14',st:'short',shirt:'#ff7a29',acc:'apron',p:.9},
+ ines:{n:'Inès',skin:'#c98d64',hair:'#1f140e',st:'bun',shirt:'#ff4f8b',acc:'goggles',p:1.3},
+ tim:{n:'Tim',skin:'#f6d3b8',hair:'#e8b64a',st:'short',shirt:'#ffc83d',acc:'cap',p:1},
+ lea:{n:'Léa',skin:'#f3c9a8',hair:'#b5562d',st:'pony',shirt:'#8e5cf2',acc:'',p:1.4},
+ nathan:{n:'Nathan',skin:'#8d5a3b',hair:'#1a1110',st:'short',shirt:'#2463eb',acc:'',p:1.3},
+ gaston:{n:'Gaston',frog:1,p:1.5},
+ pierre:{n:'Monsieur Pierre',skin:'#efc19c',hair:'#d8d8d8',st:'bald',shirt:'#5b7f3a',acc:'moustache',p:.75},
+ coach:{n:'Coach Zoé',skin:'#d9a47c',hair:'#3a2416',st:'pony',shirt:'#14b8a6',acc:'whistle',p:1.1},
+ rose:{n:'Madame Rose',skin:'#f3c9a8',hair:'#9b9b9b',st:'bun',shirt:'#d9577a',acc:'apron',p:1.1},
+ caisse:{n:'Sarah',skin:'#c98d64',hair:'#2b1d14',st:'long',shirt:'#e2231a',acc:'badge',p:1.15},
+ paul:{n:'Monsieur Paul',skin:'#e6b48d',hair:'#5a3a22',st:'short',shirt:'#3c8d2f',acc:'moustache',p:.8},
+ serveur:{n:'Antoine',skin:'#efc19c',hair:'#1f140e',st:'short',shirt:'#222b45',acc:'bow',p:.95},
+ train:{n:'Le contrôleur',skin:'#e6b48d',hair:'#5a3a22',st:'short',shirt:'#1d3b8f',acc:'kepi',p:.85}
+};
+
+const COINS=n=>['coin:1','coin:2','coin:5'].map((c,i)=>[c,['un euro','deux euros','cinq euros'][i]]);
+/* steps: t=talk, s=say (mic), p=pick after listening, c=choose then say, a=do an action */
+const ACTS={
+ intro:{who:'gaston',bg:'#7fd0f0',fr:'Gaston',steps:[
+  ['t','Coâ coâ ! Bonjour {name} ! Je suis Gaston, la grenouille de la rivière.','Kwaak! Hallo {name}! Ik ben Gaston, de kikker uit de rivier.'],
+  ['t','Oh là là ! Ma carte au trésor est en neuf morceaux !','Oh jee! Mijn schatkaart is in negen stukjes gescheurd. De stukjes liggen overal op de camping.'],
+  ['t','Parle français avec tout le monde, et tu gagnes un morceau !','Praat Frans met iedereen op de camping. Bij elke opdracht krijg je een stukje van de kaart, en punten!'],
+  ['s','Oui, Gaston !','Zeg: Ja, Gaston!',['oui','gaston']],
+  ['t','Super ! Tape sur la carte pour marcher. À bientôt !','Super! Tik op de kaart om te lopen. Begin bij de receptie, bij de ingang. Tot snel!']]},
+ accueil:{who:'camille',bg:'#9ad8c9',fr:"L'accueil",piece:1,steps:[
+  ['t','Bonjour ! Bienvenue au Castelet !','Goedendag! Welkom op Le Castelet!'],
+  ['s','Bonjour !','Zeg: Bonjour!',['bonjour','bonjou']],
+  ['t',"Comment tu t'appelles ?",'Hoe heet jij?'],
+  ['s',"Je m'appelle {name}.",'Zeg: Ik heet …',['appelle','apelle','pelle','appel']],
+  ['t',"Enchantée ! Quel est ton numéro d'emplacement ?",'Leuk je te ontmoeten! Wat is het nummer van jullie plaats?'],
+  ['s','Numéro {num} !','Zeg je plaatsnummer in het Frans',['{n}','{num}']],
+  ['t','Super ! Bonnes vacances, {name} !','Super! Fijne vakantie!'],
+  ['s','Merci, au revoir !','Zeg: Dankjewel, tot ziens!',['merci','revoir']]]},
+ glace:{who:'hugo',bg:'#ffc2d8',fr:'Une glace !',piece:1,steps:[
+  ['t','Bonjour ! Tu veux une glace ?','Hallo! Wil je een ijsje?'],
+  ['s',"Oui, s'il vous plaît !",'Zeg: Ja, alsjeblieft!',['oui','plait','plai']],
+  ['c','Quel parfum ? Fraise, chocolat, vanille ou citron ?','Welke smaak? Kies er een!',[['🍓','à la fraise','fraise'],['🍫','au chocolat','chocolat'],['🍦','à la vanille','vanille'],['🍋','au citron','citron']]],
+  ['s',"Une glace {x}, s'il vous plaît !",'Bestel je ijsje',['{k}','glace']],
+  ['t','Voilà ! Ça fait deux euros.','Alsjeblieft! Dat is twee euro.'],
+  ['p','Montre-moi deux euros !','Tik op het goede muntje',COINS(),1],
+  ['s','Merci !','Zeg: Dankjewel!',['merci']]]},
+ pain:{who:'hugo',bg:'#ffd9a8',fr:'Le pain du matin',piece:1,steps:[
+  ['t','Bonsoir ! Tu veux du pain pour demain matin ?','Goedenavond! Wil je brood voor morgenochtend? (Bestellen kan elke avond voor 20 uur.)'],
+  ['s',"Oui, s'il vous plaît !",'Zeg: Ja, alsjeblieft!',['oui','plait']],
+  ['p','Trois croissants ? Montre-moi trois croissants !','Tik op het goede bordje',[['🥐','un croissant'],['🥐🥐🥐','trois croissants'],['🥐🥐','deux croissants']],1],
+  ['s',"Trois croissants, s'il vous plaît !",'Bestel de croissants',['croissant','trois']],
+  ['p','Et une baguette ? Où est la baguette ?','Waar is het stokbrood?',[['🍫','un pain au chocolat'],['🧀','le fromage'],['🥖','la baguette']],2],
+  ['s','Et une baguette !','Zeg: En een stokbrood!',['baguette','baget']],
+  ['t','C’est noté ! À demain matin !','Genoteerd! Tot morgenochtend!'],
+  ['s','Merci, bonne soirée !','Zeg: Dankjewel, fijne avond!',['merci','soiree']]]},
+ disco:{who:'tim',bg:'#7d5cf2',fr:'La mini-disco',piece:1,steps:[
+  ['t','C’est la mini-disco ! On danse sur la terrasse ?','Het is mini-disco op het terras van de bar! Gaan we dansen?'],
+  ['s','Oui ! On danse !','Zeg: Ja! We dansen!',['oui','danse']],
+  ['a','Saute !','Spring!','🦘'],
+  ['a','Tourne !','Draai rond!','💫'],
+  ['a','Tape dans tes mains !','Klap in je handen!','👏'],
+  ['a','Lève les bras !','Armen omhoog!','🙌'],
+  ['p','Écoute bien… Assis !','Wat moet je doen? Tik op het plaatje',[['🦘','saute'],['🪑','assis'],['👏','tape dans tes mains']],1],
+  ['t','Bravo ! Tu danses très bien !','Bravo! Jij danst heel goed!']]},
+ piscine:{who:'ines',bg:'#5cc9f2',fr:'La piscine',piece:1,steps:[
+  ['t','Salut ! Tu viens nager ?','Hoi! Kom je zwemmen?'],
+  ['s',"Oui ! J'arrive !",'Zeg: Ja! Ik kom eraan!',['oui','arrive']],
+  ['p','Où est le ballon rouge ?','Luister en tik',[['🔵','bleu'],['🔴','rouge'],['🟡','jaune'],['🟢','vert']],1],
+  ['p','Et le ballon jaune ?','Luister en tik',[['🟢','vert'],['🔵','bleu'],['🔴','rouge'],['🟡','jaune']],3],
+  ['p','Et le ballon vert ?','Luister en tik',[['🟢','vert'],['🟡','jaune'],['🔵','bleu'],['🔴','rouge']],0],
+  ['t','Attention ! À la piscine, il faut un slip de bain !','Let op! In dit zwembad moet je een zwemslip aan, geen zwemshort.'],
+  ['s',"J'aime nager !",'Zeg: Ik zwem graag!',['nager','aime']]]},
+ club:{who:'tim',bg:'#ffc83d',fr:'Le mini-club',piece:1,steps:[
+  ['t','Hello ! Je suis Tim. Je parle un petit peu français.','Hoi! Ik ben Tim van de mini-club. Ik spreek maar een klein beetje Frans. Help jij mij?'],
+  ['t',"Aujourd'hui : maquillage ! Tu veux être quoi ?",'Vandaag gaan we schminken! Wat wil je zijn?'],
+  ['c','Un tigre, un papillon, un chat ou un pirate ?','Kies maar',[['🐯','un tigre','tigre'],['🦋','un papillon','papillon'],['🐱','un chat','chat'],['🏴‍☠️','un pirate','pirate']]],
+  ['s','Je veux être {x} !','Zeg wat je wilt zijn',['{k}','veux']],
+  ['p','Tim cherche le vert… Où est le vert ?','Help Tim de goede kleur vinden',[['🟥','rouge'],['🟩','vert'],['🟦','bleu']],1],
+  ['p','Et le noir ?','Help Tim',[['⬛','noir'],['🟨','jaune'],['⬜','blanc']],0],
+  ['t','Merci ! Tu es un super prof !','Dankjewel! Jij bent een super juf of meester!'],
+  ['s','De rien !','Zeg: Graag gedaan!',['rien','de rien']]]},
+ jeux:{who:'lea',bg:'#ffb27a',fr:'Les jeux',piece:1,steps:[
+  ['t','Salut ! Tu veux jouer avec moi ?','Hoi! Wil je met mij spelen?'],
+  ['s','Oui !','Zeg: Ja!',['oui']],
+  ['t',"Comment tu t'appelles ?",'Hoe heet jij?'],
+  ['s',"Je m'appelle {name}.",'Zeg: Ik heet …',['appelle','apelle','pelle']],
+  ['t',"Moi, c'est Léa. Tu as quel âge ?",'Ik ben Léa. Hoe oud ben jij?'],
+  ['s',"J'ai {age} ans.",'Zeg hoe oud je bent',['{a}','{age}','ans']],
+  ['p','On va sur le toboggan !','Waar gaan we heen?',[['🌳',"l'arbre"],['🛝','le toboggan'],['⚽','le ballon']],1],
+  ['t',"C'est trop bien ! À demain !",'Super leuk! Tot morgen!'],
+  ['s','À demain, Léa !','Zeg: Tot morgen, Léa!',['demain']]]},
+ foot:{who:'nathan',bg:'#8fd16a',fr:'Le terrain de foot',piece:1,steps:[
+  ['t','Salut ! On joue au foot ?','Hoi! Gaan we voetballen?'],
+  ['s','Oui ! Passe-moi le ballon !','Zeg: Ja! Geef me de bal!',['ballon','passe','balon']],
+  ['p','Montre-moi quatre ballons !','Tel en tik',[['⚽⚽','deux'],['⚽⚽⚽⚽','quatre'],['⚽⚽⚽','trois']],1],
+  ['a','Tire ! But !','Schiet! Goal!','🥅'],
+  ['s','But !','Zeg: Goal!',['but','bu','butte']],
+  ['p','Combien ? Cinq !','Tik op het goede getal',[['3️⃣','trois'],['8️⃣','huit'],['5️⃣','cinq']],2],
+  ['t','Bravo, champion !','Bravo, kampioen!'],
+  ['s','On a gagné !','Zeg: We hebben gewonnen!',['gagne','gagner']]]},
+ riviere:{who:'gaston',bg:'#4cb0d8',fr:'La rivière',piece:1,steps:[
+  ['t','Coâ ! Bienvenue à la rivière. Elle s’appelle le Doux !','Kwaak! Welkom bij de rivier. Hij heet de Doux.'],
+  ['p','Où est le poisson ?','Welk dier is het?',[['🦆','le canard'],['🐸','la grenouille'],['🐟','le poisson']],2],
+  ['p','Où est le canard ?','Welk dier is het?',[['🐟','le poisson'],['🦆','le canard'],['🐸','la grenouille']],1],
+  ['p','Et la grenouille ? C’est moi !','Welk dier is het?',[['🐸','la grenouille'],['🦆','le canard'],['🐟','le poisson']],0],
+  ['t','On fait une course de bateaux ? Compte avec moi !','Zullen we bootjes laten racen? Tel mee!'],
+  ['s','Un, deux, trois, partez !','Zeg: Een, twee, drie, start!',['trois','partez','deux','parte']],
+  ['t','Ton bateau a gagné !','Jouw bootje heeft gewonnen!'],
+  ['s','Youpi !','Zeg: Joepie!',['youpi','oupi','yupi']]]},
+ petanque:{who:'pierre',bg:'#e8cf9a',fr:'La pétanque',steps:[
+  ['t','Bonjour ! Tu joues à la pétanque avec moi ?','Goedendag! Speel je jeu de boules met mij?'],
+  ['s','Oui, monsieur !','Zeg: Ja, meneer!',['oui','monsieur']],
+  ['p','Montre-moi trois boules !','Tel en tik',[['⚪⚪⚪','trois'],['⚪⚪','deux'],['⚪⚪⚪⚪⚪','cinq']],0],
+  ['s',"C'est à toi !",'Zeg: Jij bent!',['toi']],
+  ['t','Bien joué !','Goed gespeeld!']]},
+ pump:{who:'coach',bg:'#ffb27a',fr:'Le pumptrack',steps:[
+  ['t','Prêt ? À vélo !','Klaar? Op de fiets!'],
+  ['a','Vite !','Snel!','🚴'],
+  ['a','Doucement…','Rustig aan…','🐢'],
+  ['a','Stop !','Stop!','🛑'],
+  ['p','Écoute… Vite !','Wat moet je doen?',[['🛑','stop'],['🐢','doucement'],['🚴','vite']],2],
+  ['s',"C'est rigolo !",'Zeg: Dit is grappig!',['rigolo','rigole']]]},
+ fitness:{who:'coach',bg:'#9ad8c9',fr:'Le fitness',steps:[
+  ['t','Bonjour ! On fait du sport ?','Hallo! Gaan we sporten?'],
+  ['a','Touche ta tête !','Raak je hoofd aan!','🙆'],
+  ['a','Touche tes pieds !','Raak je voeten aan!','🦶'],
+  ['a','Touche ton nez !','Raak je neus aan!','👃'],
+  ['p','Montre-moi… la main !','Welk lichaamsdeel?',[['🦶','le pied'],['👃','le nez'],['✋','la main']],2],
+  ['s',"C'est facile !",'Zeg: Dat is makkelijk!',['facile']]]},
+ sanitaire:{who:'camille',bg:'#bfe6ff',fr:'Le sanitaire',steps:[
+  ['t','Le soir, on se brosse les dents !','In de avond poetsen we onze tanden!'],
+  ['p','Où est la brosse à dents ?','Luister en tik',[['🧼','le savon'],['🪥','la brosse à dents'],['🚿','la douche']],1],
+  ['p','Et la douche ?','Luister en tik',[['🚿','la douche'],['🧼','le savon'],['🪥','la brosse à dents']],0],
+  ['s','Où sont les toilettes ?','Zeg: Waar is de wc?',['toilette','toilettes']],
+  ['t','Bonne nuit !','Welterusten!'],
+  ['s','Bonne nuit !','Zeg: Welterusten!',['nuit']]]},
+ home:{who:'me',bg:'#a8e07a',fr:'Chez moi',steps:[
+  ['t','Voilà ta maison de vacances ! Numéro {num}.','Hier slaap jij! Plaats nummer {n}.'],
+  ['s','J’habite au numéro {num} !','Zeg: Ik woon op nummer …',['{n}','{num}','numero']],
+  ['p','Où est {kindfr} ?','Waar slaap jij?',[['🏕️','la tente'],['🏠','le mobil-home'],['🚐','le camping-car']],'kind']]},
+ /* outside the campsite */
+ boulangerie:{who:'rose',bg:'#ffd9a8',fr:'La boulangerie',piece:0,steps:[
+  ['t','Bonjour ! Qu’est-ce que tu veux ?','Goedendag! Wat wil je hebben?'],
+  ['s','Bonjour madame !','Zeg: Goedendag mevrouw!',['bonjour','madame']],
+  ['c','Une baguette, un croissant ou un pain au chocolat ?','Kies maar',[['🥖','une baguette','baguette'],['🥐','un croissant','croissant'],['🍫','un pain au chocolat','chocolat']]],
+  ['s',"{X}, s'il vous plaît !",'Bestel het',['{k}','plait']],
+  ['t','Voilà ! Ça fait un euro.','Alsjeblieft! Dat is één euro.'],
+  ['p','Montre-moi un euro !','Tik op het goede muntje',COINS(),0],
+  ['s','Merci, au revoir !','Zeg: Dankjewel, tot ziens!',['merci','revoir']]]},
+ super:{who:'caisse',bg:'#ffb3a8',fr:'Le supermarché',steps:[
+  ['t','Bonjour ! On fait les courses ?','Hallo! Gaan we boodschappen doen?'],
+  ['p','Il faut du lait. Où est le lait ?','Zoek het in de winkel',[['🍎','les pommes'],['🥛','le lait'],['🧀','le fromage'],['💧',"l'eau"]],1],
+  ['p','Et les pommes ?','Zoek het',[['🧀','le fromage'],['💧',"l'eau"],['🍎','les pommes'],['🥛','le lait']],2],
+  ['p','Et le fromage ?','Zoek het',[['🧀','le fromage'],['🍎','les pommes'],['🥛','le lait'],['💧',"l'eau"]],0],
+  ['p',"Et de l'eau !",'Zoek het',[['🥛','le lait'],['🍎','les pommes'],['💧',"l'eau"],['🧀','le fromage']],2],
+  ['t','À la caisse ! Bonjour !','Bij de kassa!'],
+  ['s','Bonjour madame !','Zeg: Goedendag mevrouw!',['bonjour','madame']],
+  ['s','Merci, au revoir !','Zeg: Dankjewel, tot ziens!',['merci','revoir']]]},
+ marche:{who:'paul',bg:'#ffe08a',fr:'Le marché',steps:[
+  ['t','Bonjour ! Les belles pêches de l’Ardèche !','Goedendag! Lekkere perziken uit de Ardèche! (De markt in Tournon is op zaterdagochtend.)'],
+  ['p','Où sont les cerises ?','Welk fruit?',[['🍑','les pêches'],['🍒','les cerises'],['🍉','la pastèque'],['🍇','le raisin']],1],
+  ['p','Et la pastèque ?','Welk fruit?',[['🍇','le raisin'],['🍉','la pastèque'],['🍒','les cerises'],['🍑','les pêches']],1],
+  ['p','Et les pêches ?','Welk fruit?',[['🍒','les cerises'],['🍇','le raisin'],['🍉','la pastèque'],['🍑','les pêches']],3],
+  ['s',"Des pêches, s'il vous plaît !",'Bestel perziken',['peche','pech']],
+  ['t','Tiens, une cerise pour toi !','Hier, een kers voor jou!'],
+  ['s','Merci monsieur !','Zeg: Dankjewel meneer!',['merci','monsieur']]]},
+ resto:{who:'serveur',bg:'#ff9a7a',fr:'Le restaurant',steps:[
+  ['t','Bonsoir ! Bienvenue !','Goedenavond! Welkom in het restaurant!'],
+  ['c','Qu’est-ce que tu veux manger ?','Wat wil je eten?',[['🍕','une pizza','pizza'],['🍝','des spaghettis','spaghetti'],['🍔','un burger','burger'],['🍟','des frites','frite']]],
+  ['s',"Je voudrais {x}, s'il vous plaît.",'Bestel je eten',['{k}','voudrais']],
+  ['c','Et à boire ?','En wat wil je drinken?',[['💧',"de l'eau",'eau'],['🧃',"un jus d'orange",'orange'],['🥤','une limonade','limonade']]],
+  ['s',"{X}, s'il vous plaît !",'Bestel je drinken',['{k}','plait']],
+  ['t','Bon appétit !','Eet smakelijk!'],
+  ['s',"C'est délicieux !",'Zeg: Het is heerlijk!',['delicieux','delicieu']],
+  ['s',"L'addition, s'il vous plaît !",'Zeg: De rekening, alsjeblieft!',['addition','adition']]]},
+ gare:{who:'train',bg:'#9fc4ff',fr:"Le train de l'Ardèche",steps:[
+  ['t','Bonjour ! Le train va partir !','Goedendag! De trein gaat bijna vertrekken! (Het station van het Train de l’Ardèche ligt vlak bij de camping.)'],
+  ['s',"Un billet, s'il vous plaît !",'Zeg: Een kaartje, alsjeblieft!',['billet','bille']],
+  ['t','Tchou tchou ! Le train arrive !','Tsjoek tsjoek! Daar komt de trein!'],
+  ['p','Montre-moi trois wagons !','Tel de wagons',[['🚂🚃','un wagon'],['🚂🚃🚃🚃','trois wagons'],['🚂🚃🚃','deux wagons']],1],
+  ['a','Fais au revoir avec la main !','Zwaai maar!','👋'],
+  ['s','Au revoir !','Zeg: Tot ziens!',['revoir']]]},
+ tresor:{who:'gaston',bg:'#ffd23f',fr:'Le trésor !',steps:[
+  ['t','Coâ ! Tu as toute la carte ! Le trésor est ici !','Kwaak! Je hebt de hele kaart! De schat ligt hier!'],
+  ['s','Le trésor !','Zeg: De schat!',['tresor','treso']],
+  ['a','Ouvre le coffre !','Maak de kist open!','🧰'],
+  ['t','Bravo {name} ! Tu es le champion du Castelet !','Bravo! Jij bent de kampioen van Le Castelet!']]}
+};
+const PIECES=['accueil','glace','pain','disco','piscine','club','jeux','foot','riviere'];
+
+/* map locations */
+const LOCS=[
+ {id:'accueil',fr:"L'accueil",x:1080,y:968,em:'🛎️',acts:['accueil']},
+ {id:'bar',fr:'Le bar',x:1232,y:968,em:'🍦',acts:['glace','pain','disco']},
+ {id:'piscine',fr:'La piscine',x:1178,y:770,em:'🏊',acts:['piscine']},
+ {id:'petanque',fr:'Pétanque',x:1278,y:812,em:'⚪',acts:['petanque']},
+ {id:'club',fr:'Le mini-club',x:1185,y:600,em:'🎨',acts:['club']},
+ {id:'jeux',fr:'Les jeux',x:655,y:735,em:'🛝',acts:['jeux']},
+ {id:'foot',fr:'Le foot',x:650,y:1160,em:'⚽',acts:['foot']},
+ {id:'fitness',fr:'Fitness',x:600,y:1420,em:'💪',acts:['fitness']},
+ {id:'pump',fr:'Pumptrack',x:615,y:1785,em:'🚲',acts:['pump']},
+ {id:'riviere',fr:'Le Doux',x:420,y:1120,em:'🐸',acts:['riviere']},
+ {id:'sanitaire',fr:'Sanitaire',x:982,y:1490,em:'🚿',acts:['sanitaire']},
+ {id:'sortie',fr:'Sortir',x:1385,y:960,em:'🚗',acts:[],out:1}
+];
+const TREASURE={id:'tresor',fr:'Le trésor',x:560,y:990,em:'🧰',acts:['tresor']};
+
+/* outside (schematic) */
+const ROUTE=[[150,560],[330,560],[560,440],[780,380],[850,420],[850,600],[810,860],[700,960],[600,1100]];
+const OUT=[
+ {id:'camp',fr:'Le Castelet',nl:'terug naar de camping',x:150,y:560,ri:0,em:'⛺',acts:[],back:1},
+ {id:'gare',fr:'Le train',nl:'0,5 km',x:330,y:640,ri:1,em:'🚂',acts:['gare']},
+ {id:'boulangerie',fr:'La boulangerie',nl:'in het dorp',x:560,y:360,ri:2,em:'🥖',acts:['boulangerie']},
+ {id:'super',fr:'Le supermarché',nl:'3 km',x:770,y:300,ri:3,em:'🛒',acts:['super']},
+ {id:'marche',fr:'Le marché',nl:'Tournon, zaterdag',x:690,y:1010,ri:7,em:'🍑',acts:['marche']},
+ {id:'resto',fr:'Le restaurant',nl:'Tournon',x:560,y:1160,ri:8,em:'🍕',acts:['resto']}
+];
+
+/* ---------- state ---------- */
+const KEY='castelet-v1';
+const DEF={setup:0,name:'',age:6,color:'#ff4b3e',pitch:0,kind:'tente',nlHelp:true,slow:false,pts:0,done:{},pos:null,zoom:0,where:'camp',seen:{}};
+let S=Object.assign({},DEF);
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- French numbers ---------- */
+const U=['zéro','un','deux','trois','quatre','cinq','six','sept','huit','neuf','dix','onze','douze','treize','quatorze','quinze','seize'];
+function numFR(n){
+  if(n<=16)return U[n];if(n<20)return 'dix-'+U[n-10];
+  if(n>=70&&n<80)return 'soixante'+(n===71?' et onze':'-'+numFR(n-60));
+  const T={20:'vingt',30:'trente',40:'quarante',50:'cinquante',60:'soixante'};const t=Math.floor(n/10)*10,u=n%10;
+  return u===0?T[t]:u===1?T[t]+' et un':T[t]+'-'+U[u];
+}
+const KINDS={tente:['la tente','🏕️'],caravane:['la caravane','🚐'],campingcar:['le camping-car','🚐'],mobilhome:['le mobil-home','🏠']};
+
+/* ---------- speech out ---------- */
+let vFR=null,vNL=null;
+const pickV=()=>{try{const vs=speechSynthesis.getVoices();vFR=vs.find(v=>/^fr[-_]FR/i.test(v.lang)&&/google/i.test(v.name))||vs.find(v=>/^fr[-_]FR/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;vNL=vs.find(v=>/^nl/i.test(v.lang)&&/google/i.test(v.name))||vs.find(v=>/^nl/i.test(v.lang))||null}catch(e){}};
+try{pickV();speechSynthesis.onvoiceschanged=pickV}catch(e){}
+let sayId=0;
+function say(parts){ // parts: [[text, 'fr'|'nl', pitch]]
+  const id=++sayId;
+  return new Promise(res=>{
+    try{
+      speechSynthesis.cancel();
+      const list=parts.filter(p=>p&&p[0]);if(!list.length)return res();
+      list.forEach((p,i)=>{
+        const u=new SpeechSynthesisUtterance(p[0].replace(/…/g,', '));
+        const fr=p[1]!=='nl';u.lang=fr?'fr-FR':'nl-NL';const v=fr?vFR:vNL;if(v)u.voice=v;
+        u.rate=fr?(S.slow?.62:.85):1;u.pitch=p[2]||1;
+        if(i===list.length-1){u.onend=()=>res();u.onerror=()=>res()}
+        speechSynthesis.speak(u);
+      });
+      setTimeout(res,12000);
+    }catch(e){res()}
+  });
+}
+
+/* ---------- speech in ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let micOK=!!SR;
+const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+function lev(a,b){const m=a.length,n=b.length;if(!m||!n)return Math.max(m,n);let p=Array.from({length:n+1},(_,i)=>i);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+function match(alts,target,keys){
+  const t=norm(target);
+  return alts.some(a=>{const x=norm(a);if(!x)return false;
+    if(keys.some(k=>{const nk=norm(k);return nk&&(` ${x} `.includes(` ${nk} `)||(nk.length>4&&x.includes(nk)))}))return true;
+    return 1-lev(x,t)/Math.max(x.length,t.length)>=.6});
+}
+
+/* ---------- drawing ---------- */
+function person(c,big){
+  if(c.frog)return `<svg viewBox="0 0 200 220" class="char"><ellipse cx="100" cy="212" rx="70" ry="8" fill="rgba(0,0,0,.15)"/><ellipse cx="100" cy="160" rx="78" ry="55" fill="#4fb24a"/><ellipse cx="100" cy="175" rx="50" ry="32" fill="#bfe8a0"/><path d="M40 205 q-20 0-25-10 q15 0 35-5z M160 205 q20 0 25-10 q-15 0-35-5z" fill="#3a9a36"/><circle cx="62" cy="90" r="30" fill="#4fb24a"/><circle cx="138" cy="90" r="30" fill="#4fb24a"/><circle cx="62" cy="90" r="17" fill="#fff"/><circle cx="138" cy="90" r="17" fill="#fff"/><circle cx="66" cy="92" r="9" fill="#1b2440"/><circle cx="134" cy="92" r="9" fill="#1b2440"/><circle cx="69" cy="88" r="3" fill="#fff"/><circle cx="137" cy="88" r="3" fill="#fff"/><path d="M55 140 Q100 175 145 140" stroke="#1b2440" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="48" cy="140" r="9" fill="#ff8fa8" opacity=".7"/><circle cx="152" cy="140" r="9" fill="#ff8fa8" opacity=".7"/><ellipse cx="100" cy="62" rx="46" ry="14" fill="#1b2440"/><circle cx="100" cy="50" r="6" fill="#1b2440"/></svg>`;
+  const s=c.skin,h=c.hair,sh=c.shirt;
+  const hair={short:`<path d="M45 92 Q46 32 100 34 Q154 32 155 92 Q146 60 100 60 Q58 60 45 92Z" fill="${h}"/>`,
+   long:`<path d="M42 160 L42 92 Q44 30 100 32 Q156 30 158 92 L158 160 Q150 120 145 95 Q140 62 100 62 Q60 62 55 95 Q50 120 42 160Z" fill="${h}"/>`,
+   bun:`<circle cx="100" cy="30" r="22" fill="${h}"/><path d="M45 92 Q46 34 100 36 Q154 34 155 92 Q146 62 100 62 Q58 62 45 92Z" fill="${h}"/>`,
+   pony:`<path d="M150 70 q40 20 25 80 q-10-40-30-50z" fill="${h}"/><path d="M45 92 Q46 32 100 34 Q154 32 155 92 Q146 60 100 60 Q58 60 45 92Z" fill="${h}"/>`,
+   bald:`<path d="M45 100 Q44 70 55 62 Q58 85 50 105Z M155 100 Q156 70 145 62 Q142 85 150 105Z" fill="${h}"/>`}[c.st]||'';
+  const acc={apron:`<path d="M72 160 h56 v60 h-56z" fill="#fff" opacity=".9"/>`,badge:`<rect x="118" y="172" width="26" height="16" rx="4" fill="#fff"/>`,cap:`<path d="M48 74 Q50 28 100 28 Q150 28 152 74Z" fill="${sh}"/><path d="M140 70 h45 q5 8-5 10 h-40z" fill="${sh}"/>`,goggles:`<rect x="62" y="88" width="76" height="22" rx="11" fill="none" stroke="#1d9bd1" stroke-width="7"/>`,moustache:`<path d="M75 124 q12-12 25 0 q13-12 25 0 q-12 8-25 2 q-13 6-25-2z" fill="${h==='#d8d8d8'?'#bdbdbd':h}"/>`,whistle:`<path d="M80 150 L100 175 L120 150" stroke="#fff" stroke-width="3" fill="none"/><circle cx="100" cy="178" r="7" fill="#ffc83d"/>`,bow:`<path d="M86 152 l14 8 l14-8 v16 l-14-8 l-14 8z" fill="#ff4b3e"/>`,kepi:`<path d="M50 66 Q52 30 100 30 Q148 30 150 66Z" fill="#1d3b8f"/><rect x="46" y="62" width="108" height="10" rx="4" fill="#ffc83d"/>`}[c.acc]||'';
+  return `<svg viewBox="0 0 200 220" class="char"><ellipse cx="100" cy="214" rx="70" ry="7" fill="rgba(0,0,0,.15)"/><path d="M30 222 Q32 150 100 148 Q168 150 170 222Z" fill="${sh}"/><rect x="88" y="135" width="24" height="20" fill="${s}"/>${c.st==='long'?hair:''}<circle cx="100" cy="95" r="56" fill="${s}"/><circle cx="44" cy="98" r="10" fill="${s}"/><circle cx="156" cy="98" r="10" fill="${s}"/>${c.st!=='long'?hair:''}<circle cx="80" cy="98" r="7" fill="#1b2440"/><circle cx="120" cy="98" r="7" fill="#1b2440"/><circle cx="82" cy="95" r="2.4" fill="#fff"/><circle cx="122" cy="95" r="2.4" fill="#fff"/><circle cx="66" cy="118" r="9" fill="#ff8fa8" opacity=".55"/><circle cx="134" cy="118" r="9" fill="#ff8fa8" opacity=".55"/><path d="M82 126 Q100 144 118 126" stroke="#1b2440" stroke-width="5" fill="none" stroke-linecap="round"/>${acc}</svg>`;
+}
+const meChar=()=>({skin:'#f3c9a8',hair:'#7a4321',st:'short',shirt:S.color,acc:''});
+
+function homeShape(kind){
+  if(kind==='tente')return `<path d="M-40 25 L0 -35 L40 25Z" fill="${S.color}"/><path d="M0 -35 L40 25 L15 25Z" fill="#000" opacity=".18"/><path d="M0 -5 L-12 25 L12 25Z" fill="#3a1d10"/>`;
+  if(kind==='caravane')return `<rect x="-42" y="-24" width="78" height="44" rx="16" fill="#fff" stroke="#c9ccd6" stroke-width="4"/><rect x="-30" y="-14" width="22" height="14" rx="3" fill="#9fdcff"/><rect x="-42" y="2" width="78" height="6" fill="${S.color}"/><circle cx="0" cy="22" r="9" fill="#333"/><path d="M36 10 h14" stroke="#555" stroke-width="5"/>`;
+  if(kind==='campingcar')return `<rect x="-44" y="-26" width="70" height="46" rx="10" fill="#fff" stroke="#c9ccd6" stroke-width="4"/><path d="M26 -10 h14 l8 14 v16 h-22z" fill="#fff" stroke="#c9ccd6" stroke-width="4"/><rect x="-34" y="-16" width="20" height="14" rx="3" fill="#9fdcff"/><rect x="-44" y="4" width="92" height="6" fill="${S.color}"/><circle cx="-24" cy="22" r="9" fill="#333"/><circle cx="30" cy="22" r="9" fill="#333"/>`;
+  return `<rect x="-42" y="-14" width="84" height="40" rx="4" fill="#fff" stroke="#c9ccd6" stroke-width="4"/><path d="M-48 -12 L0 -38 L48 -12Z" fill="${S.color}"/><rect x="-8" y="2" width="16" height="24" fill="#8a5a3b"/><rect x="-32" y="-2" width="16" height="12" fill="#9fdcff"/>`;
+}
+function meSVG(){return `<g id="me"><ellipse cx="0" cy="34" rx="26" ry="8" fill="rgba(0,0,0,.25)"/><g class="legs"><path d="M-22 36 Q-22 0 0 -2 Q22 0 22 36Z" fill="${S.color}" stroke="#fff" stroke-width="4"/><circle cx="0" cy="-22" r="22" fill="#f3c9a8" stroke="#fff" stroke-width="4"/><path d="M-21 -26 Q-20 -46 0 -46 Q20 -46 21 -26 Q12 -36 0 -36 Q-12 -36 -21 -26Z" fill="#7a4321"/><circle cx="-7" cy="-21" r="3" fill="#1b2440"/><circle cx="7" cy="-21" r="3" fill="#1b2440"/><path d="M-7 -12 Q0 -6 7 -12" stroke="#1b2440" stroke-width="2.5" fill="none" stroke-linecap="round"/></g></g>`}
+
+const trees=(pts,r)=>pts.map(([x,y],i)=>{const s=r*(0.8+((i*37)%10)/25);return `<circle cx="${x+6}" cy="${y+8}" r="${s}" fill="#000" opacity=".15"/><circle cx="${x}" cy="${y}" r="${s}" fill="${i%3?'#3f7d2c':'#4a8f34'}"/><circle cx="${x-s*.3}" cy="${y-s*.3}" r="${s*.45}" fill="#6aaf45" opacity=".8"/>`}).join('');
+function campMap(pick){
+  const forest=trees([[200,200],[260,520],[210,820],[260,1080],[190,1650],[240,1780],[420,1880],[700,1880],[1360,1500],[1420,1650],[1380,1800],[1460,1220],[1430,1080],[580,1300],[540,1560],[690,1320],[520,1700],[760,1560],[600,900]],34);
+  const ps=PITCHES.map(([n,x,y])=>{const mh=MH.includes(n),mine=n===S.pitch;
+    return `<g class="pitch" data-pitch="${n}"><rect x="${x-33}" y="${y-38}" width="66" height="76" rx="10" fill="${mh?'#ef6a4b':mine?'#ffe27a':'#a3d16b'}" stroke="${mine?'#ff4b3e':mh?'#b8432b':'#4d7a2c'}" stroke-width="${mine?8:4}"/><text x="${x}" y="${y+11}" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="30" fill="${mh?'#fff':'#2d4a1a'}">${n}</text></g>`}).join('');
+  const home=S.pitch&&!pick?(()=>{const [x,y]=pitchXY(S.pitch);return `<g class="loc" data-loc="home" transform="translate(${x} ${y-62}) scale(1.1)">${homeShape(S.kind)}<path d="M28 -48 v-34" stroke="#6b4226" stroke-width="4"/><rect x="30" y="-82" width="9" height="16" fill="#2463eb"/><rect x="39" y="-82" width="9" height="16" fill="#fff"/><rect x="48" y="-82" width="9" height="16" fill="#ff4b3e"/></g>`})():'';
+  const locs=pick?'':[...LOCS,...(pieceCount()>=9?[TREASURE]:[])].map(locSVG).join('');
+  return `<svg id="map" class="${pick?'picking':''}" viewBox="140 80 1420 1830" role="img" aria-label="Kaart van de camping">
+  <defs><linearGradient id="wat" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fd3f2"/><stop offset="1" stop-color="#3aa0d8"/></linearGradient></defs>
+  <rect x="140" y="80" width="1420" height="1830" fill="#5d8f3c"/>
+  <path d="M560 80 L1100 80 L1255 380 L1310 560 L1345 900 L1260 960 L1250 1300 L1220 1910 L360 1910 L380 1520 L470 1300 L500 1000 L560 720 L590 420Z" fill="#b6d98c"/>
+  <path d="M740 150 L1080 120 L1250 400 L1300 900 L1240 1000 L1215 1890 L800 1890 L780 1460 L725 1440 L740 560Z" fill="#cfe7a6"/>
+  <path d="M505 80 L655 80 L600 420 L560 720 L505 1000 L470 1200 L380 1450 L330 1700 L320 1910 L140 1910 L140 1380 L300 1150 L340 960 L390 720 L450 420Z" fill="url(#wat)"/>
+  <path d="M520 120 q-20 120 -30 240 M470 600 q-25 120 -45 230 M330 1250 q-60 80 -120 130" stroke="#fff" stroke-width="6" fill="none" opacity=".35" stroke-linecap="round"/>
+  <path d="M565 545 L1270 395" stroke="#8fd3f0" stroke-width="26"/>
+  <path d="M1170 80 Q1330 330 1420 640 Q1500 900 1500 1910" stroke="#b9bcc4" stroke-width="56" fill="none"/>
+  <path d="M1170 80 Q1330 330 1420 640 Q1500 900 1500 1910" stroke="#fff" stroke-width="5" stroke-dasharray="30 30" fill="none"/>
+  <path d="M1090 80 L1255 380 L1300 560 L1310 900 L1270 1200 L1240 1600 L1225 1910" stroke="#7a5a3a" stroke-width="24" fill="none"/>
+  <path d="M1090 80 L1255 380 L1300 560 L1310 900 L1270 1200 L1240 1600 L1225 1910" stroke="#c9a77a" stroke-width="16" stroke-dasharray="5 14" fill="none"/>
+  <text x="1335" y="1420" font-family="Fredoka" font-weight="600" font-size="30" fill="#2d4a1a" transform="rotate(-88 1335 1420)">voie ferrée</text>
+  <rect x="1320" y="1200" width="110" height="160" rx="12" fill="#c9ccd6"/><text x="1375" y="1295" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="56" fill="#2463eb">P</text>
+  <g stroke="#ead6b5" stroke-width="56" fill="none" stroke-linecap="round" stroke-linejoin="round">
+   <path d="M840 200 L840 900 L960 1000 L1240 1000"/><path d="M840 200 L980 150 L1150 300 L1220 420"/><path d="M840 520 L1040 520 L1050 610 L1030 760 L1020 905 L1300 955"/><path d="M960 1000 L1000 905"/>
+   <path d="M887 1000 L887 1870 M1037 1000 L1037 1870 M1127 1000 L1127 1870 M740 1440 L1240 1440 M887 1870 L1200 1870"/>
+  </g>
+  <path d="M700 560 L840 520 M690 760 L760 880 L840 900 M740 1440 L640 1420 M740 1440 L720 1160 L520 1080 M740 1440 L720 1650 L660 1760" stroke="#e6d9b8" stroke-width="22" fill="none" stroke-dasharray="2 26" stroke-linecap="round"/>
+  <rect x="1085" y="705" width="225" height="185" rx="14" fill="#f3e6d0"/><rect x="1132" y="718" width="92" height="116" rx="10" fill="#4cc3ef"/><path d="M1140 740 q20 -8 40 0 t40 0 M1140 780 q20 -8 40 0 t40 0" stroke="#fff" stroke-width="4" fill="none" opacity=".7"/><rect x="1095" y="812" width="40" height="66" rx="8" fill="#a9e6f7"/><circle cx="1170" cy="868" r="17" fill="#a9e6f7"/><rect x="1250" y="740" width="50" height="128" rx="8" fill="#e2c995"/>
+  <g><rect x="1115" y="500" width="160" height="200" rx="10" fill="#d7b796"/><rect x="1160" y="520" width="80" height="80" fill="#c09b77"/><circle cx="1110" cy="527" r="22" fill="#c9a888"/><circle cx="1110" cy="632" r="22" fill="#c9a888"/><path d="M1160 420 L1280 470 L1270 520 L1160 480Z" fill="#b48e6a"/></g>
+  <rect x="1040" y="918" width="220" height="80" rx="10" fill="#e07a4b"/><rect x="1040" y="918" width="220" height="16" fill="#c45f33"/>
+  <rect x="996" y="815" width="60" height="62" rx="8" fill="#e8e1d6" stroke="#9aa3b5" stroke-width="3"/>
+  <rect x="948" y="1462" width="68" height="54" rx="8" fill="#e8e1d6" stroke="#9aa3b5" stroke-width="3"/>
+  <rect x="595" y="625" width="125" height="230" rx="18" fill="#e7cf9f"/><path d="M610 700 L650 640 L690 700 M620 760 h70 M630 760 v40 M680 760 v40" stroke="#d9534f" stroke-width="8" fill="none"/><path d="M650 640 L700 720" stroke="#2463eb" stroke-width="8"/>
+  <rect x="1150" y="1005" width="95" height="38" rx="8" fill="#e7cf9f"/>
+  <rect x="608" y="1085" width="84" height="152" rx="6" fill="#c9a27a" stroke="#2e6b2a" stroke-width="5"/><path d="M618 1095 h64 v132 h-64z M618 1161 h64" stroke="#fff" stroke-width="3" fill="none"/>
+  <g fill="#fff" stroke="#666" stroke-width="3"><circle cx="580" cy="1385" r="11"/><circle cx="615" cy="1385" r="11"/><circle cx="570" cy="1420" r="11"/><circle cx="612" cy="1418" r="8"/><circle cx="640" cy="1428" r="11"/><circle cx="590" cy="1455" r="11"/><circle cx="625" cy="1458" r="11"/></g>
+  <rect x="560" y="1745" width="120" height="44" rx="22" fill="none" stroke="#fff" stroke-width="16" transform="rotate(38 620 1767)"/><rect x="560" y="1745" width="120" height="44" rx="22" fill="none" stroke="#8b6b4a" stroke-width="8" transform="rotate(38 620 1767)"/>
+  ${forest}
+  ${ps}
+  <text x="300" y="1050" font-family="Fredoka" font-weight="700" font-size="40" fill="#fff" transform="rotate(-70 300 1050)">LE DOUX</text>
+  <g transform="translate(1300 958)"><rect x="-8" y="-60" width="14" height="70" fill="#6b4226"/><rect x="6" y="-60" width="70" height="26" rx="4" fill="#fff"/><text x="41" y="-41" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="17" fill="#1b2440">ENTRÉE</text></g>
+  ${home}${locs}
+  ${pick?'':meSVG()}
+  </svg>`;
+}
+function locSVG(l){
+  const dn=l.acts.length&&l.acts.every(a=>S.done[a]);
+  const isNew=l.acts.some(a=>PIECES.includes(a)&&!S.done[a])||l.id==='tresor';
+  return `<g class="loc ${isNew?'new':''}" data-loc="${l.id}" transform="translate(${l.x} ${l.y})"><g class="bob"><circle r="58" fill="#000" opacity=".18" cy="8"/><circle r="56" fill="${l.id==='tresor'?'#ffd23f':'#fff'}" stroke="${dn?'#e0a526':l.out?'#2463eb':'#ff4b3e'}" stroke-width="9"/><text y="21" text-anchor="middle" font-size="58">${l.em}</text>${dn?'<circle cx="42" cy="-42" r="20" fill="#e0a526" stroke="#fff" stroke-width="4"/><text x="42" y="-33" text-anchor="middle" font-size="24" fill="#fff">★</text>':''}</g><rect x="-80" y="64" width="160" height="40" rx="20" fill="rgba(27,36,64,.85)"/><text y="92" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="26" fill="#fff">${esc(l.fr)}</text></g>`;
+}
+function outMap(){
+  const R=ROUTE.map(p=>p.join(' ')).join(' L');
+  return `<svg id="map" viewBox="0 0 1000 1300" role="img" aria-label="Kaart van de omgeving (schematisch)">
+  <rect width="1000" height="1300" fill="#bfe09a"/>
+  <path d="M0 0 H1000 V260 Q700 200 500 260 T0 230Z" fill="#9cc96f"/><path d="M0 1300 H1000 V1180 Q650 1120 400 1200 T0 1160Z" fill="#9cc96f"/>
+  ${[[120,180],[300,120],[420,240],[130,900],[260,1050],[360,820],[160,380],[470,1250],[80,1200]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="38" fill="#4a8f34"/><circle cx="${x-10}" cy="${y-10}" r="16" fill="#6aaf45"/>`).join('')}
+  <g stroke="#7a5a3a" stroke-width="10" fill="none" opacity=".35"><path d="M200 820 Q380 760 520 760 T900 760" stroke-dasharray="6 12"/></g>
+  ${[[560,540],[640,600],[500,620],[700,520],[600,480]].map(([x,y],i)=>`<g transform="rotate(${i*13-20} ${x} ${y})"><path d="M${x-30} ${y} q30-30 60 0" stroke="#7d4f9e" stroke-width="10" fill="none" opacity=".45"/></g>`).join('')}
+  <rect x="890" y="0" width="110" height="1300" fill="#4aa8dc"/><text x="945" y="650" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="34" fill="#fff" transform="rotate(90 945 650)">LE RHÔNE</text>
+  <path d="M0 700 Q200 760 420 720 T890 760" stroke="#4aa8dc" stroke-width="44" fill="none"/><text x="300" y="790" font-family="Fredoka" font-weight="700" font-size="28" fill="#2a7fb0">le Doux</text>
+  <path d="M${R}" stroke="#9aa0ab" stroke-width="40" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M${R}" stroke="#fff" stroke-width="4" stroke-dasharray="24 20" fill="none"/>
+  <g font-family="Fredoka" font-weight="700" fill="#1b2440"><text x="560" y="250" text-anchor="middle" font-size="32">Saint-Jean-de-Muzols</text><text x="760" y="1240" text-anchor="middle" font-size="36">Tournon-sur-Rhône</text></g>
+  <g transform="translate(790 880)"><rect x="-40" y="-60" width="80" height="70" fill="#d8c3a0"/><rect x="-55" y="-90" width="30" height="100" fill="#c9b08a"/><path d="M-60 -90 l20 -30 l20 30z" fill="#b5563a"/></g>
+  ${OUT.map(l=>locSVG(Object.assign({},l,{fr:l.fr}))).join('')}
+  <g id="me"><text font-size="70" text-anchor="middle" y="24">🚗</text></g>
+  <text x="20" y="1285" font-size="22" fill="#2d4a1a" font-family="Nunito" font-weight="800">schematische kaart, niet op schaal</text>
+  </svg>`;
+}
+
+/* ---------- map logic ---------- */
+const pieceCount=()=>PIECES.filter(a=>S.done[a]).length;
+let VB=[140,80,1420,1830],pos=[0,0],walking=false;
+function renderMap(pick){
+  const out=S.where==='out';
+  $('mapHost').innerHTML=out?outMap():campMap(pick);
+  VB=out?[0,0,1000,1300]:[140,80,1420,1830];
+  if(out)pos=pos&&S.where==='out'&&S.pos&&S.pos.out?S.pos.p:ROUTE[0];
+  else pos=S.pos&&!S.pos.out?S.pos.p:(S.pitch?pitchXY(S.pitch).map((v,i)=>v+(i?50:40)):NODES.gate);
+  placeMe();sizeMap();
+}
+function sizeMap(){
+  const w=$('box').clientWidth,h=$('box').clientHeight;
+  const base=Math.min(w,h*VB[2]/VB[3]*1.0);
+  if(!S.zoom)S.zoom=w<700?1.7:1;
+  const svg=$('map');if(!svg)return;
+  svg.style.width=Math.max(w,base*S.zoom)+'px';
+}
+function placeMe(){const m=$('me');if(m)m.setAttribute('transform',`translate(${pos[0]} ${pos[1]})`)}
+function toPx(p){const svg=$('map');const sc=svg.clientWidth/VB[2];return[(p[0]-VB[0])*sc,(p[1]-VB[1])*sc]}
+function follow(smooth){const w=$('wrap'),[x,y]=toPx(pos);w.scrollTo({left:x-w.clientWidth/2,top:y-w.clientHeight/2,behavior:smooth?'smooth':'auto'})}
+function nearest(p){let b=null,d=1e9;for(const k in NODES){const q=NODES[k],e=Math.hypot(q[0]-p[0],q[1]-p[1]);if(e<d){d=e;b=k}}return b}
+function route(a,b){
+  const na=nearest(a),nb=nearest(b);const dist={},prev={},Q=new Set(Object.keys(NODES));for(const k of Q)dist[k]=1e12;dist[na]=0;
+  while(Q.size){let u=null;for(const k of Q)if(u===null||dist[k]<dist[u])u=k;Q.delete(u);if(u===nb)break;
+    for(const [x,y] of EDGES){const v=x===u?y:y===u?x:null;if(!v||!Q.has(v))continue;const alt=dist[u]+Math.hypot(NODES[u][0]-NODES[v][0],NODES[u][1]-NODES[v][1]);if(alt<dist[v]){dist[v]=alt;prev[v]=u}}}
+  const path=[];let c=nb;while(c){path.unshift(NODES[c]);c=prev[c]}
+  return [a,...path,b];
+}
+function walk(path,done){
+  if(walking)return;walking=true;
+  const m=$('me');m&&m.classList.add('walk');
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let i=0;const sp=S.where==='out'?700:520;let last=performance.now();
+  const step=t=>{
+    const dt=Math.min(.05,(t-last)/1000);last=t;let mv=reduce?1e9:sp*dt;
+    while(mv>0&&i<path.length-1){const [x,y]=path[i+1],dx=x-pos[0],dy=y-pos[1],d=Math.hypot(dx,dy);if(d<=mv){pos=[x,y];i++;mv-=d}else{pos=[pos[0]+dx/d*mv,pos[1]+dy/d*mv];mv=0}}
+    placeMe();follow(false);
+    if(i<path.length-1)requestAnimationFrame(step);else{walking=false;m&&m.classList.remove('walk');S.pos={out:S.where==='out',p:pos};save();done&&done()}
+  };
+  requestAnimationFrame(step);
+}
+function svgPoint(e){const svg=$('map');const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(svg.getScreenCTM().inverse());return[q.x,q.y]}
+
+let picking=false;
+$('wrap').addEventListener('click',e=>{
+  const svg=$('map');if(!svg||!svg.contains(e.target))return;
+  if(picking){const pg=e.target.closest('.pitch');if(pg)choosePitch(+pg.dataset.pitch);return}
+  if(walking)return;
+  const g=e.target.closest('.loc');
+  if(S.where==='out'){
+    const l=g&&OUT.find(o=>o.id===g.dataset.loc);if(!l)return;
+    const ci=ROUTE.reduce((b,p,i)=>Math.hypot(p[0]-pos[0],p[1]-pos[1])<Math.hypot(ROUTE[b][0]-pos[0],ROUTE[b][1]-pos[1])?i:b,0);
+    const seg=ci<=l.ri?ROUTE.slice(ci,l.ri+1):ROUTE.slice(l.ri,ci+1).reverse();
+    walk([pos,...seg],()=>{if(l.back){S.where='camp';S.pos={out:0,p:NODES.gate};save();renderMap();follow(false);say([['Retour au camping !','fr',1]])}else openLoc(l)});
+    return;
+  }
+  if(g){
+    const id=g.dataset.loc;
+    if(id==='home'){const [x,y]=pitchXY(S.pitch);walk(route(pos,[x+40,y+50]),()=>openAct('home'));return}
+    const l=[...LOCS,TREASURE].find(o=>o.id===id);if(!l)return;
+    walk(route(pos,[l.x,l.y+70]),()=>{if(l.out){S.where='out';S.pos={out:1,p:ROUTE[0]};save();renderMap();follow(false);say([['On part en voiture !','fr',1],['We gaan met de auto op pad!','nl']])}else openLoc(l)});
+    return;
+  }
+  const p=svgPoint(e);walk(route(pos,p));
+});
+
+/* ---------- scenes ---------- */
+let A=null; // running activity
+function openLoc(l){
+  if(l.acts.length===1)return openAct(l.acts[0]);
+  const html=`<div class="sheet" id="sh"><div class="card"><h2>${esc(l.fr)}</h2><p class="note">Wat wil je doen?</p>
+   <div class="opts">${l.acts.map(a=>`<button class="opt" data-a="${a}">${{glace:'🍦',pain:'🥐',disco:'🪩'}[a]||'⭐'}<small>${esc(ACTS[a].fr)}${S.done[a]?' ★':''}</small></button>`).join('')}</div>
+   <button class="btn alt" data-x>Terug</button></div></div>`;
+  $('layer').innerHTML=html;say([[l.fr+' !','fr',1]]);
+  $('sh').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.a)openAct(b.dataset.a);else $('layer').innerHTML=''};
+}
+function fill(s){
+  if(!A)return s;
+  return String(s).replace(/\{name\}/g,S.name||'').replace(/\{num\}/g,numFR(S.pitch||1)).replace(/\{n\}/g,String(S.pitch||1)).replace(/\{age\}/g,numFR(S.age)).replace(/\{a\}/g,String(S.age))
+   .replace(/\{X\}/g,A.ch?A.ch[1][0].toUpperCase()+A.ch[1].slice(1):'').replace(/\{x\}/g,A.ch?A.ch[1]:'').replace(/\{k\}/g,A.ch?A.ch[2]:'').replace(/\{kindfr\}/g,KINDS[S.kind][0]);
+}
+function openAct(id){
+  const act=ACTS[id];A={id,act,i:0,ch:null,tries:0,got:0};
+  const c=act.who==='me'?meChar():CH[act.who];
+  $('layer').innerHTML=`<div class="ov" id="ov" style="--bg:${act.bg}">
+   <div class="stage"><svg class="deco" viewBox="0 0 400 200" preserveAspectRatio="none"><circle cx="340" cy="40" r="60" fill="#fff" opacity=".25"/><circle cx="60" cy="160" r="90" fill="#fff" opacity=".18"/><path d="M0 170 Q100 140 200 165 T400 160 V200 H0Z" fill="#000" opacity=".08"/></svg>
+    <button class="close" id="cls" aria-label="Sluiten">✕</button><div class="ttl">${esc(act.fr)}${c.n&&c.n!==act.fr?`<div style="font-size:16px;font-weight:600">${esc(c.n)}</div>`:''}</div>
+    ${person(c)}<div class="prog" id="prog"></div></div>
+   <div class="panel" id="pan"></div></div>`;
+  $('cls').onclick=closeAct;
+  step();
+}
+function closeAct(){try{speechSynthesis.cancel();rec&&rec.abort()}catch(e){}A=null;$('layer').innerHTML='';renderMap();follow(false);hud()}
+const SPK='<svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 4V5L7 9H3z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+const MIC='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+const optPic=p=>p.startsWith('coin:')?`<span class="coin">${p.slice(5)} €</span>`:p;
+function pitchOf(){const c=A.act.who==='me'?null:CH[A.act.who];return c?c.p:1.2}
+function step(){
+  const st=A.act.steps[A.i];
+  $('prog').innerHTML=A.act.steps.map((_,i)=>`<i class="${i<=A.i?'on':''}"></i>`).join('');
+  if(!st)return finish();
+  const [type,fr0,nl0]=st,fr=fill(fr0),nl=fill(nl0),P=pitchOf();
+  const bub=(extra='')=>`<div class="bub"><div class="fr">${esc(fr)}</div>${nl?`<div class="nl">${esc(nl)}</div>`:''}${extra}</div>`;
+  const pan=$('pan');A.tries=0;
+  if(type==='t'){
+    pan.innerHTML=bub()+`<div class="row"><button class="btn alt sm" id="again">${SPK} Nog eens</button><button class="btn" id="nx">Verder ▶</button></div>`;
+    const play=()=>say([[fr,'fr',P],S.nlHelp?[nl,'nl']:null]);play();
+    $('again').onclick=()=>say([[fr,'fr',P]]);$('nx').onclick=next;
+  }else if(type==='s'){
+    const keys=(st[3]||[]).map(fill);
+    pan.innerHTML=`<div class="bub"><div class="nl" style="margin:0 0 6px">${esc(nl)}</div><div class="fr">${esc(fr)}</div></div>
+     <div class="row"><button class="btn alt sm" id="again">${SPK} Luister</button></div>
+     ${micOK?`<button class="mic" id="mic" aria-label="Spreek">${MIC}</button><div class="heard" id="heard">Tik op de microfoon en zeg het!</div>`:`<div class="heard">Zeg het hardop. Papa of mama tikt als het gelukt is.</div>`}
+     <div class="fb" id="fb"></div>
+     <button class="${micOK?'parent':'btn sun'}" id="ok">${micOK?'Ouder: hij/zij zei het goed':'Ik zei het! ✔'}</button>`;
+    const model=()=>say([S.nlHelp&&A.tries===0?[nl.replace(/^Zeg:.*$/,'Zeg maar na'),'nl']:null,[fr,'fr',1.15]]);
+    model();$('again').onclick=()=>say([[fr,'fr',1.15]]);
+    $('ok').onclick=()=>success(10);
+    if(micOK)$('mic').onclick=()=>listen(fr,keys);
+  }else if(type==='p'||type==='c'){
+    let opts=st[3],ans=st[4];
+    if(ans==='kind'){opts=[['🏕️','la tente'],['🏠','le mobil-home'],['🚐',S.kind==='caravane'?'la caravane':'le camping-car']];ans=S.kind==='tente'?0:S.kind==='mobilhome'?1:2}
+    pan.innerHTML=bub()+`<div class="row"><button class="btn alt sm" id="again">${SPK} Nog eens</button></div><div class="opts" id="opts">${opts.map((o,i)=>`<button class="opt" data-i="${i}" aria-label="${esc(o[1])}">${optPic(o[0])}${type==='c'?`<small>${esc(o[1])}</small>`:''}</button>`).join('')}</div><div class="fb" id="fb"></div>`;
+    const play=()=>say([[fr,'fr',P],type==='c'&&S.nlHelp?[nl,'nl']:null]);play();$('again').onclick=()=>say([[fr,'fr',P]]);
+    $('opts').onclick=e=>{const b=e.target.closest('.opt');if(!b||A.lock)return;const i=+b.dataset.i;
+      if(type==='c'){A.ch=opts[i];b.classList.add('good');A.lock=1;say([[opts[i][1],'fr',1.15]]).then(()=>{A.lock=0;next()});return}
+      if(i===ans){b.classList.add('good');A.lock=1;gain(A.tries?5:10);fb('Oui ! '+opts[i][1],'ok');say([['Oui ! '+opts[i][1]+' !','fr',P]]).then(()=>{A.lock=0;next()})}
+      else{A.tries++;b.classList.add('bad');fb('Non… écoute encore !','no');say([['Non… écoute encore : '+fr,'fr',P]])}};
+  }else if(type==='a'){
+    pan.innerHTML=bub()+`<div class="act">${st[3]}</div><div class="row"><button class="btn alt sm" id="again">${SPK} Nog eens</button><button class="btn sun" id="nx">Gedaan! ✔</button></div>`;
+    say([[fr,'fr',P],S.nlHelp?[nl,'nl']:null]);$('again').onclick=()=>say([[fr,'fr',P]]);$('nx').onclick=()=>{gain(5);say([['Super !','fr',P]]);next()};
+  }
+}
+function next(){A.i++;step()}
+function fb(t,c){const f=$('fb');if(f){f.textContent=t;f.className='fb '+c}}
+function gain(n){if(!A)return;A.got+=n;S.pts+=n;save();hud();const d=document.createElement('div');d.className='pts';d.textContent='+'+n;document.body.appendChild(d);setTimeout(()=>d.remove(),1300)}
+function success(n){fb('Très bien !','ok');gain(n);say([['Très bien !','fr',1.2]]).then(()=>A&&next())}
+let rec=null;
+function listen(target,keys){
+  try{speechSynthesis.cancel()}catch(e){}
+  const btn=$('mic'),hd=$('heard');
+  if(rec){try{rec.abort()}catch(e){}rec=null;btn.classList.remove('on');return}
+  rec=new SR();rec.lang='fr-FR';rec.maxAlternatives=5;rec.interimResults=false;rec.continuous=false;
+  let got=false;
+  rec.onstart=()=>{btn.classList.add('on');hd.textContent='Ik luister…'};
+  rec.onresult=e=>{got=true;const alts=[...e.results[0]].map(a=>a.transcript);hd.textContent='Ik hoorde: “'+alts[0]+'”';
+    if(match(alts,target,keys)){success(A.tries?10:15)}
+    else{A.tries++;if(A.tries>=3){fb('Goed geprobeerd! 👍','ok');gain(5);say([['Bien essayé !','fr',1.2]]).then(()=>A&&next())}else{fb('Presque ! Encore une fois ?','no');say([['Presque ! Encore une fois : '+target,'fr',1.15]])}}};
+  rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){micOK=false;hd.textContent='De microfoon mag niet gebruikt worden. Papa of mama tikt als het gelukt is.';step()}else if(e.error==='no-speech'){hd.textContent='Ik hoorde niks. Tik en probeer nog eens!'}else if(e.error==='network'){hd.textContent='Spraakherkenning heeft internet nodig. Papa of mama kan tikken.'}};
+  rec.onend=()=>{btn&&btn.classList.remove('on');rec=null};
+  try{rec.start()}catch(e){rec=null}
+}
+function finish(){
+  const id=A.id,act=A.act,first=!S.done[id];
+  if(first&&id!=='intro'){S.done[id]=1;gain(act.piece?30:15)}
+  if(id==='intro')S.seen.intro=1;
+  if(id==='tresor')S.treasure=1;
+  save();
+  const piece=act.piece&&first;
+  const pc=pieceCount();
+  $('pan').innerHTML=`<h2 style="font-size:34px">Bravo${S.name?' '+esc(S.name):''} !</h2>
+   ${piece?`<p class="f" style="font-size:22px">Je hebt een stukje van de schatkaart! (${pc} van 9)</p>${tmap()}`:id==='tresor'?`<div class="act">🏅</div><p class="f" style="font-size:22px">Je hebt de schat van Gaston gevonden!</p>`:`<p class="f" style="font-size:22px">+${A.got} punten</p>`}
+   ${pc===9&&piece?`<p class="f" style="font-size:20px;color:#c58a12">De kaart is compleet! De schat ligt bij de rivier. Zoek de kist!</p>`:''}
+   <button class="btn" id="cls2">Naar de kaart</button>`;
+  $('cls2').onclick=closeAct;
+  confetti();
+  say([[piece?'Bravo ! Un morceau de la carte !':id==='tresor'?'Bravo ! Tu as trouvé le trésor !':'Bravo !','fr',1.2],piece&&S.nlHelp?['Je hebt een stukje van de schatkaart!','nl']:null]);
+}
+function tmap(){
+  const on=PIECES.map(a=>!!S.done[a]);
+  return `<svg class="tmap" viewBox="0 0 300 300"><rect width="300" height="300" rx="16" fill="#f3dfb1"/><path d="M20 40 Q60 120 40 200 T60 290" stroke="#4aa8dc" stroke-width="22" fill="none"/>
+  <path d="M250 260 Q200 230 210 180 T140 120 T90 140" stroke="#b5563a" stroke-width="5" stroke-dasharray="10 9" fill="none"/>
+  <path d="M220 270 l20-34 l20 34z" fill="#ff7a29"/><circle cx="200" cy="80" r="20" fill="#4a8f34"/><circle cx="160" cy="250" r="16" fill="#4a8f34"/><circle cx="250" cy="120" r="14" fill="#4a8f34"/>
+  <text x="235" y="30" font-size="30">🧭</text><path d="M75 125 l30 30 M105 125 l-30 30" stroke="#d62828" stroke-width="9" stroke-linecap="round"/>
+  ${on.map((v,i)=>v?'':`<g><rect x="${(i%3)*100+2}" y="${Math.floor(i/3)*100+2}" width="96" height="96" rx="10" fill="#c9a46a"/><text x="${(i%3)*100+50}" y="${Math.floor(i/3)*100+64}" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="44" fill="#8a6a35">?</text></g>`).join('')}</svg>`;
+}
+function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const cs=['#ff4b3e','#2463eb','#ffc83d','#4fb24a','#ff9ec4','#fff'];for(let i=0;i<36;i++){const s=document.createElement('span');s.className='conf';s.style.left=Math.random()*100+'vw';s.style.background=cs[i%cs.length];s.style.animationDelay=Math.random()*.5+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),2600)}}
+
+/* ---------- HUD + sheets ---------- */
+function hud(){
+  $('pts').textContent=S.pts;const pc=pieceCount();$('pcn').textContent=pc+'/9';
+  $('mini').innerHTML=PIECES.map(a=>`<i class="${S.done[a]?'on':''}"></i>`).join('');
+  $('whoName').textContent=S.name||'Le Castelet';$('whoPic').innerHTML=S.setup?person(meChar()):'';
+  const lvl=S.pts>=900?'Champion du Castelet':S.pts>=500?'Super campeur':S.pts>=200?'Campeur':'Petit campeur';$('who').title=lvl;
+}
+$('pcs').onclick=()=>{
+  $('layer').innerHTML=`<div class="sheet" id="sh"><div class="card"><h2>De schatkaart van Gaston</h2><p>${pieceCount()} van 9 stukjes gevonden</p>${tmap()}<p class="note">Stukjes zijn te verdienen bij: de receptie, de bar (ijsje, brood, mini-disco), het zwembad, de mini-club, de speeltuin, het voetbalveld en de rivier.</p><button class="btn" data-x>Verder spelen</button></div></div>`;
+  $('sh').onclick=e=>{if(e.target.closest('[data-x]')||e.target.id==='sh')$('layer').innerHTML=''};
+};
+$('who').onclick=()=>{if(!S.setup)return;settings()};
+function settings(){
+  $('layer').innerHTML=`<div class="sheet" id="sh"><div class="card left">
+   <h2 style="text-align:center">${esc(S.name)} · nummer ${S.pitch}</h2>
+   <p style="text-align:center" class="f">${esc(numFR(S.pitch))} · ${S.pts} punten</p>
+   <label class="tog">Nederlandse uitleg voorlezen<input type="checkbox" id="tNL" ${S.nlHelp?'checked':''}></label>
+   <label class="tog">Frans langzaam uitspreken<input type="checkbox" id="tSL" ${S.slow?'checked':''}></label>
+   <div class="row"><button class="btn alt sm" id="chg">Naam, leeftijd of plaats wijzigen</button><button class="btn alt sm" id="test">Test de stem</button></div>
+   <details><summary class="f" style="min-height:44px;display:flex;align-items:center;font-size:20px">Voor papa en mama</summary>
+   <ul>
+    <li>Het kind loopt over de echte indeling van Le Castelet: de 67 staanplaatsen (de rode zijn de 8 mobil-homes), de receptie en bar bij de ingang, het zwembad met de pétanquebaan, de mini-club, de speeltuin aan de rivier, het multisportveld, fitness, de pumptrack en de rivier de Doux.</li>
+    <li>Echte weetjes in het spel: brood en croissants bestel je elke avond voor 20.00 uur aan de bar of receptie; de mini-disco is op het terras van de bar; in het zwembad is een zwemslip verplicht (geen short); de animatoren van de mini-club spreken weinig Frans.</li>
+    <li>Buiten de camping: het station van het Train de l’Ardèche (0,5 km), de bakker in Saint-Jean-de-Muzols, de Intermarché (3 km) en in Tournon de zaterdagmarkt en een restaurant. Die kaart is schematisch.</li>
+    <li>De microfoon gebruikt de spraakherkenning van Chrome. Die heeft internet nodig en stuurt de stem naar Google om er tekst van te maken. Zonder microfoon tikt u zelf op ‘zei het goed’.</li>
+    <li>De herkenning is bewust mild: na drie pogingen gaat het spel altijd verder.</li>
+    <li>Dit is een zelfgemaakt fanspel, niet van de camping zelf. Indeling naar de plattegrond in de brochure van de camping (2025).</li>
+   </ul></details>
+   <div class="row"><button class="btn alt sm" id="rst">Alles opnieuw beginnen</button><button class="btn" data-x>Klaar</button></div></div></div>`;
+  $('tNL').onchange=e=>{S.nlHelp=e.target.checked;save()};$('tSL').onchange=e=>{S.slow=e.target.checked;save()};
+  $('test').onclick=()=>say([['Bonjour '+S.name+' ! Bienvenue au Castelet !','fr',1.1],['Hoor je dit? Dan werkt de stem.','nl']]);
+  $('chg').onclick=()=>{S.setup=0;save();setup(0)};
+  $('rst').onclick=()=>{const b=$('rst');if(b.dataset.c){S=Object.assign({},DEF);save();$('layer').innerHTML='';boot()}else{b.dataset.c=1;b.textContent='Zeker weten? Tik nog eens'}};
+  $('sh').onclick=e=>{if(e.target.closest('[data-x]')||e.target.id==='sh')$('layer').innerHTML=''};
+}
+
+/* ---------- setup ---------- */
+const COLORS=['#ff4b3e','#2463eb','#ffc83d','#2fa84f','#8e5cf2','#ff7ab6'];
+function setup(n){
+  const L=$('layer');picking=false;$('tip').hidden=true;
+  if(n===0){
+    L.innerHTML=`<div class="sheet"><div class="card">${person(CH.gaston).replace('class="char"','style="height:150px"')}<h2>Bonjour ! Hoe heet je?</h2><p class="note">Papa of mama typt de naam</p><input id="nm" maxlength="16" value="${esc(S.name)}" autocomplete="off" placeholder="Naam"><button class="btn" id="go">Verder ▶</button></div></div>`;
+    say([['Coâ ! Bonjour !','fr',1.5],['Hoi! Ik ben Gaston de kikker. Hoe heet jij?','nl']]);
+    $('go').onclick=()=>{const v=$('nm').value.trim();if(!v){$('nm').focus();return}S.name=v;save();setup(1)};
+  }else if(n===1){
+    L.innerHTML=`<div class="sheet"><div class="card"><h2>Hoe oud ben je, ${esc(S.name)}?</h2><div class="row ages">${[5,6,7,8,9].map(a=>`<button data-a="${a}">${a}</button>`).join('')}</div></div></div>`;
+    say([['Quel âge as-tu ?','fr',1.5],['Hoe oud ben jij?','nl']]);
+    L.querySelector('.ages').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.age=+b.dataset.a;save();say([[`J'ai ${numFR(S.age)} ans !`,'fr',1.2]]);setup(2)};
+  }else if(n===2){
+    L.innerHTML=`<div class="sheet"><div class="card"><h2>Kies je kleur</h2><div class="sw">${COLORS.map(c=>`<button data-c="${c}" style="background:${c}" aria-pressed="${S.color===c}" aria-label="kleur"></button>`).join('')}</div><button class="btn" id="go">Verder ▶</button></div></div>`;
+    const names={'#ff4b3e':'rouge','#2463eb':'bleu','#ffc83d':'jaune','#2fa84f':'vert','#8e5cf2':'violet','#ff7ab6':'rose'};
+    L.querySelector('.sw').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.color=b.dataset.c;save();L.querySelectorAll('.sw button').forEach(x=>x.setAttribute('aria-pressed',x===b));say([[names[S.color]+' !','fr',1.2]])};
+    $('go').onclick=()=>setup(3);
+  }else if(n===3){
+    L.innerHTML='';S.where='camp';renderMap(true);picking=true;S.zoom=$('box').clientWidth<700?1.9:1.2;sizeMap();
+    const [x,y]=toPx([980,1300]);$('wrap').scrollTo(x-$('wrap').clientWidth/2,y-$('wrap').clientHeight/2);
+    const t=$('tip');t.hidden=false;t.innerHTML='<span>Waar slapen jullie? Tik op jullie nummer op de kaart.</span>';
+    say([['Où est ton emplacement ?','fr',1.5],['Waar slapen jullie? Tik op jullie nummer op de kaart.','nl']]);
+  }
+}
+function choosePitch(n){
+  S.pitch=n;save();const mh=MH.includes(n);
+  say([['Numéro '+numFR(n)+' !','fr',1.2]]);
+  $('layer').innerHTML=`<div class="sheet"><div class="card"><h2>Nummer ${n}</h2><p class="f" style="font-size:22px">numéro ${esc(numFR(n))}</p>
+  ${mh?`<p>Dit is een mobil-home.</p><button class="btn" id="go">Ja, hier slapen wij ▶</button>`:`<p>Waar slapen jullie in?</p><div class="row kinds">${[['tente','de tent'],['caravane','caravan'],['campingcar','camper']].map(([k,l])=>`<button data-k="${k}"><svg viewBox="-55 -45 110 80">${homeShape(k)}</svg>${l}</button>`).join('')}</div>`}
+  <button class="btn alt sm" id="bk">Ander nummer</button></div></div>`;
+  const done=()=>{picking=false;$('tip').hidden=true;S.setup=1;S.pos=null;S.where='camp';save();$('layer').innerHTML='';renderMap();follow(false);hud();if(!S.seen.intro)setTimeout(()=>openAct('intro'),400)};
+  if(mh){S.kind='mobilhome';$('go').onclick=done}
+  else $('layer').querySelector('.kinds').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.kind=b.dataset.k;save();say([[KINDS[S.kind][0]+' !','fr',1.2]]).then(done)};
+  $('bk').onclick=()=>{$('layer').innerHTML=''};
+}
+
+/* ---------- controls ---------- */
+const zoomBy=f=>{const w=$('wrap'),cx=(w.scrollLeft+w.clientWidth/2)/w.scrollWidth,cy=(w.scrollTop+w.clientHeight/2)/w.scrollHeight;S.zoom=Math.max(1,Math.min(3,(S.zoom||1)*f));save();sizeMap();w.scrollTo(cx*w.scrollWidth-w.clientWidth/2,cy*w.scrollHeight-w.clientHeight/2)};
+$('zin').onclick=()=>zoomBy(1.3);$('zout').onclick=()=>zoomBy(1/1.3);$('me-btn').onclick=()=>follow(true);
+const ro=new ResizeObserver(()=>sizeMap());ro.observe($('box'));
+
+function boot(){
+  hud();
+  if(!S.setup){S.where='camp';renderMap(true);setup(S.name?1:0);return}
+  renderMap();requestAnimationFrame(()=>follow(false));
+  if(!S.seen.intro)openAct('intro');
+}
+boot();
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname)){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+}
+</script>
+</body>
+</html>
