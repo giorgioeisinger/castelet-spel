@@ -10,4 +10,7 @@ Zelfgemaakt fanspel, niet van de camping zelf.
 
 ## 3D-camping
 De camping is ook in 3D te bekijken (`world3d.js`, met three.js r170 in `three.module.min.js`).
-Lopen: tik op de grond of gebruik de joystick linksonder. Met de knop rechtsonder wissel je tussen 3D en de kaart.
+Lopen: tik op de grond of gebruik de joystick linksonder (omhoog = vooruit, opzij = draaien). Met de knop rechtsonder wissel je tussen 3D en de kaart.
+Rechtsboven wissel je tussen de camera achter het kind en door de ogen van het kind.
+De camping loopt af naar de rivier: een stenen muur met hellingen bij de paden, plaatsen op terrassen. De hoogtes zijn geschat.
+In het zwembad kun je springen en zwemmen; wie in de rivier springt, drijft weg en gaat met een knop terug naar de speeltuin.

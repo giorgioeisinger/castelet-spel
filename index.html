@@ -44,6 +44,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
 .w3b button{width:52px;height:52px;border-radius:50%;background:#fff;font-size:26px;font-weight:800;box-shadow:0 4px 0 rgba(0,0,0,.2)}
 .talk{position:absolute;left:50%;transform:translateX(-50%);bottom:max(160px,calc(env(safe-area-inset-bottom) + 160px));min-height:60px;padding:0 26px;border-radius:99px;background:var(--sun);color:var(--ink);font-family:Fredoka;font-weight:600;font-size:22px;box-shadow:0 5px 0 rgba(0,0,0,.2);white-space:nowrap;animation:pop .25s}
 .talk[hidden]{display:none}
+.w3act{position:absolute;left:50%;transform:translateX(-50%);bottom:max(232px,calc(env(safe-area-inset-bottom) + 232px));min-height:56px;padding:0 24px;border-radius:99px;background:#2a9dd8;color:#fff;font-family:Fredoka;font-weight:600;font-size:21px;box-shadow:0 5px 0 rgba(0,0,0,.2);white-space:nowrap;animation:pop .25s}
+.w3act[hidden]{display:none}
 .w3load{position:absolute;inset:0;display:grid;place-items:center;font-family:Fredoka;font-size:24px;color:#1b2440;background:#a8dcff;pointer-events:none}
 .ctl button{width:52px;height:52px;border-radius:50%;background:#fff;font-size:26px;font-weight:800;box-shadow:0 4px 0 rgba(0,0,0,.2);display:grid;place-items:center}
 .tip{position:absolute;left:12px;right:76px;bottom:max(14px,env(safe-area-inset-bottom));background:rgba(27,36,64,.92);color:#fff;border-radius:18px;padding:10px 14px;font-weight:800;z-index:2;display:flex;gap:10px;align-items:center}
@@ -858,7 +860,7 @@ function show3D(){
 }
 function hide3D(){if(W3)W3.hide();$('wrap').hidden=false;vwBtn()}
 $('vw').onclick=()=>{if(W3&&W3.active){S.view='map';save();hide3D();renderMap();follow(false)}else{S.view='3d';save();show3D()}};
-const GAME={get S(){return S},save,PITCHES,MH,NODES,LOCS,TREASURE,CH,ACTS,PIECES,pieceCount,pitchXY,route,numFR,say,campMap,
+const GAME={get S(){return S},save,PITCHES,MH,NODES,EDGES,LOCS,TREASURE,CH,ACTS,PIECES,pieceCount,pitchXY,route,numFR,say,campMap,
   openAct,openLoc,goOut(){S.where='out';S.pos={out:1,p:ROUTE[0]};save();hide3D();renderMap();follow(false);say([['On part en voiture !','fr',1],['We gaan met de auto op pad!','nl']])}};
 const ro=new ResizeObserver(()=>sizeMap());ro.observe($('box'));
 
