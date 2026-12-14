@@ -106,7 +106,15 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
 .left ul{padding-left:20px;margin:6px 0}.left li{margin:4px 0}
 .note{font-size:14px;color:var(--soft)}
 .tog{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;text-align:left;font-weight:800;border-bottom:2px solid #eee6d4}
-.tog input{width:28px;height:28px}
+.tog input[type=checkbox]{width:28px;height:28px}
+.tog select{font:inherit;font-size:16px;min-height:44px;max-width:55%;border-radius:12px;border:2px solid #e3e0d6;background:#fff;padding:0 8px}
+.tog input[type=range]{width:45%}
+.rl{display:flex;align-items:center;gap:6px;padding:8px 0;border-bottom:2px solid #eee6d4}
+.rl span{flex:1;font-weight:700;font-size:15px}
+.rl.has span::after{content:" ✔";color:#2fa84f}
+.rb{flex:none;width:44px;height:44px;border-radius:50%;background:#fff;border:2px solid #e3e0d6;font-size:18px;font-weight:800}
+.rb.rec{color:var(--red)}.rl.on .rb.rec{background:var(--red);color:#fff;border-color:var(--red)}
+.rb:disabled{opacity:.3}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.conf{display:none}}
 </style>
 </head>
@@ -379,26 +387,35 @@ function numFR(n){
 const KINDS={tente:['la tente','🏕️'],caravane:['la caravane','🚐'],campingcar:['le camping-car','🚐'],mobilhome:['le mobil-home','🏠']};
 
 /* ---------- speech out ---------- */
-let vFR=null,vNL=null;
-const pickV=()=>{try{const vs=speechSynthesis.getVoices();vFR=vs.find(v=>/^fr[-_]FR/i.test(v.lang)&&/google/i.test(v.name))||vs.find(v=>/^fr[-_]FR/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;vNL=vs.find(v=>/^nl/i.test(v.lang)&&/google/i.test(v.name))||vs.find(v=>/^nl/i.test(v.lang))||null}catch(e){}};
+let vFR=null,vNL=null,VOICES=[];
+const pickV=()=>{try{const vs=speechSynthesis.getVoices();VOICES=vs;
+  vFR=vs.find(v=>v.name===S.vFR)||vs.find(v=>/^fr[-_]FR/i.test(v.lang)&&/google/i.test(v.name))||vs.find(v=>/^fr[-_]FR/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;
+  vNL=vs.find(v=>v.name===S.vNL)||vs.find(v=>/^nl/i.test(v.lang)&&/google/i.test(v.name))||vs.find(v=>/^nl/i.test(v.lang))||null}catch(e){}};
 try{pickV();speechSynthesis.onvoiceschanged=pickV}catch(e){}
-let sayId=0;
-function say(parts){ // parts: [[text, 'fr'|'nl', pitch]]
-  const id=++sayId;
-  return new Promise(res=>{
-    try{
-      speechSynthesis.cancel();
-      const list=parts.filter(p=>p&&p[0]);if(!list.length)return res();
-      list.forEach((p,i)=>{
-        const u=new SpeechSynthesisUtterance(p[0].replace(/…/g,', '));
-        const fr=p[1]!=='nl';u.lang=fr?'fr-FR':'nl-NL';const v=fr?vFR:vNL;if(v)u.voice=v;
-        u.rate=fr?(S.slow?.62:.85):1;u.pitch=p[2]||1;
-        if(i===list.length-1){u.onend=()=>res();u.onerror=()=>res()}
-        speechSynthesis.speak(u);
-      });
-      setTimeout(res,12000);
-    }catch(e){res()}
-  });
+
+/* own recordings of the Dutch lines, kept in this browser (IndexedDB) */
+const REC=new Set();let dbp=null;
+function db(){if(!dbp)dbp=new Promise(res=>{try{const r=indexedDB.open('castelet-audio',1);r.onupgradeneeded=()=>r.result.createObjectStore('nl');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}});return dbp}
+async function getRec(k){if(!REC.has(k))return null;const d=await db();if(!d)return null;return new Promise(res=>{try{const q=d.transaction('nl').objectStore('nl').get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)}catch(e){res(null)}})}
+async function putRec(k,b){const d=await db();if(!d)return false;return new Promise(res=>{try{const t=d.transaction('nl','readwrite');t.objectStore('nl').put(b,k);t.oncomplete=()=>{REC.add(k);res(true)};t.onerror=()=>res(false)}catch(e){res(false)}})}
+async function delRec(k){const d=await db();if(!d)return;return new Promise(res=>{try{const t=d.transaction('nl','readwrite');t.objectStore('nl').delete(k);t.oncomplete=()=>{REC.delete(k);res()};t.onerror=()=>res()}catch(e){res()}})}
+db().then(d=>{if(!d)return;try{const q=d.transaction('nl').objectStore('nl').getAllKeys();q.onsuccess=()=>q.result.forEach(k=>REC.add(k))}catch(e){}});
+
+let sayId=0,curAudio=null;
+function stopSay(){sayId++;try{speechSynthesis.cancel()}catch(e){}if(curAudio){try{curAudio.pause()}catch(e){}curAudio=null}}
+function speakOne(text,fr,pitch){return new Promise(res=>{try{
+  const u=new SpeechSynthesisUtterance(text.replace(/…/g,', '));u.lang=fr?'fr-FR':'nl-NL';const v=fr?vFR:vNL;if(v)u.voice=v;
+  u.rate=fr?(S.slow?.62:.85):(S.nlRate||1);u.pitch=fr?(pitch||1):(S.nlPitch||1.15);
+  let done=false;const fin=()=>{if(!done){done=true;res()}};u.onend=fin;u.onerror=fin;speechSynthesis.speak(u);setTimeout(fin,2500+text.length*110);
+}catch(e){res()}})}
+function playBlob(b){return new Promise(res=>{try{const url=URL.createObjectURL(b),a=new Audio(url);curAudio=a;const fin=()=>{URL.revokeObjectURL(url);res()};a.onended=fin;a.onerror=fin;a.play().catch(fin)}catch(e){res()}})}
+async function say(parts){ // parts: [[text, 'fr'|'nl', pitch, key-of-own-recording]]
+  stopSay();const id=sayId;
+  for(const p of parts){
+    if(!p||!p[0])continue;if(id!==sayId)return;
+    const fr=p[1]!=='nl';const b=fr?null:await getRec(p[3]||p[0]);if(id!==sayId)return;
+    if(b)await playBlob(b);else await speakOne(p[0],fr,p[2]);
+  }
 }
 
 /* ---------- speech in ---------- */
@@ -596,7 +613,7 @@ function openAct(id){
   $('cls').onclick=closeAct;
   step();
 }
-function closeAct(){try{speechSynthesis.cancel();rec&&rec.abort()}catch(e){}A=null;$('layer').innerHTML='';renderMap();follow(false);hud()}
+function closeAct(){try{stopSay();rec&&rec.abort()}catch(e){}A=null;$('layer').innerHTML='';renderMap();follow(false);hud()}
 const SPK='<svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 4V5L7 9H3z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
 const MIC='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
 const optPic=p=>p.startsWith('coin:')?`<span class="coin">${p.slice(5)} €</span>`:p;
@@ -610,7 +627,7 @@ function step(){
   const pan=$('pan');A.tries=0;
   if(type==='t'){
     pan.innerHTML=bub()+`<div class="row"><button class="btn alt sm" id="again">${SPK} Nog eens</button><button class="btn" id="nx">Verder ▶</button></div>`;
-    const play=()=>say([[fr,'fr',P],S.nlHelp?[nl,'nl']:null]);play();
+    const play=()=>say([[fr,'fr',P],S.nlHelp?[nl,'nl',0,nl0]:null]);play();
     $('again').onclick=()=>say([[fr,'fr',P]]);$('nx').onclick=next;
   }else if(type==='s'){
     const keys=(st[3]||[]).map(fill);
@@ -619,7 +636,7 @@ function step(){
      ${micOK?`<button class="mic" id="mic" aria-label="Spreek">${MIC}</button><div class="heard" id="heard">Tik op de microfoon en zeg het!</div>`:`<div class="heard">Zeg het hardop. Papa of mama tikt als het gelukt is.</div>`}
      <div class="fb" id="fb"></div>
      <button class="${micOK?'parent':'btn sun'}" id="ok">${micOK?'Ouder: hij/zij zei het goed':'Ik zei het! ✔'}</button>`;
-    const model=()=>say([S.nlHelp&&A.tries===0?[nl.replace(/^Zeg:.*$/,'Zeg maar na'),'nl']:null,[fr,'fr',1.15]]);
+    const model=()=>say([S.nlHelp&&A.tries===0?(/^Zeg:/.test(nl0)?['Zeg maar na','nl']:[nl,'nl',0,nl0]):null,[fr,'fr',1.15]]);
     model();$('again').onclick=()=>say([[fr,'fr',1.15]]);
     $('ok').onclick=()=>success(10);
     if(micOK)$('mic').onclick=()=>listen(fr,keys);
@@ -627,14 +644,14 @@ function step(){
     let opts=st[3],ans=st[4];
     if(ans==='kind'){opts=[['🏕️','la tente'],['🏠','le mobil-home'],['🚐',S.kind==='caravane'?'la caravane':'le camping-car']];ans=S.kind==='tente'?0:S.kind==='mobilhome'?1:2}
     pan.innerHTML=bub()+`<div class="row"><button class="btn alt sm" id="again">${SPK} Nog eens</button></div><div class="opts" id="opts">${opts.map((o,i)=>`<button class="opt" data-i="${i}" aria-label="${esc(o[1])}">${optPic(o[0])}${type==='c'?`<small>${esc(o[1])}</small>`:''}</button>`).join('')}</div><div class="fb" id="fb"></div>`;
-    const play=()=>say([[fr,'fr',P],type==='c'&&S.nlHelp?[nl,'nl']:null]);play();$('again').onclick=()=>say([[fr,'fr',P]]);
+    const play=()=>say([[fr,'fr',P],type==='c'&&S.nlHelp?[nl,'nl',0,nl0]:null]);play();$('again').onclick=()=>say([[fr,'fr',P]]);
     $('opts').onclick=e=>{const b=e.target.closest('.opt');if(!b||A.lock)return;const i=+b.dataset.i;
       if(type==='c'){A.ch=opts[i];b.classList.add('good');A.lock=1;say([[opts[i][1],'fr',1.15]]).then(()=>{A.lock=0;next()});return}
       if(i===ans){b.classList.add('good');A.lock=1;gain(A.tries?5:10);fb('Oui ! '+opts[i][1],'ok');say([['Oui ! '+opts[i][1]+' !','fr',P]]).then(()=>{A.lock=0;next()})}
       else{A.tries++;b.classList.add('bad');fb('Non… écoute encore !','no');say([['Non… écoute encore : '+fr,'fr',P]])}};
   }else if(type==='a'){
     pan.innerHTML=bub()+`<div class="act">${st[3]}</div><div class="row"><button class="btn alt sm" id="again">${SPK} Nog eens</button><button class="btn sun" id="nx">Gedaan! ✔</button></div>`;
-    say([[fr,'fr',P],S.nlHelp?[nl,'nl']:null]);$('again').onclick=()=>say([[fr,'fr',P]]);$('nx').onclick=()=>{gain(5);say([['Super !','fr',P]]);next()};
+    say([[fr,'fr',P],S.nlHelp?[nl,'nl',0,nl0]:null]);$('again').onclick=()=>say([[fr,'fr',P]]);$('nx').onclick=()=>{gain(5);say([['Super !','fr',P]]);next()};
   }
 }
 function next(){A.i++;step()}
@@ -643,7 +660,7 @@ function gain(n){if(!A)return;A.got+=n;S.pts+=n;save();hud();const d=document.cr
 function success(n){fb('Très bien !','ok');gain(n);say([['Très bien !','fr',1.2]]).then(()=>A&&next())}
 let rec=null;
 function listen(target,keys){
-  try{speechSynthesis.cancel()}catch(e){}
+  stopSay();
   const btn=$('mic'),hd=$('heard');
   if(rec){try{rec.abort()}catch(e){}rec=null;btn.classList.remove('on');return}
   rec=new SR();rec.lang='fr-FR';rec.maxAlternatives=5;rec.interimResults=false;rec.continuous=false;
@@ -700,7 +717,14 @@ function settings(){
    <p style="text-align:center" class="f">${esc(numFR(S.pitch))} · ${S.pts} punten</p>
    <label class="tog">Nederlandse uitleg voorlezen<input type="checkbox" id="tNL" ${S.nlHelp?'checked':''}></label>
    <label class="tog">Frans langzaam uitspreken<input type="checkbox" id="tSL" ${S.slow?'checked':''}></label>
-   <div class="row"><button class="btn alt sm" id="chg">Naam, leeftijd of plaats wijzigen</button><button class="btn alt sm" id="test">Test de stem</button></div>
+   <h3 style="margin-top:8px">De stemmen</h3>
+   <label class="tog">Nederlandse stem<select id="selNL">${voiceOpts('nl',vNL)}</select></label>
+   <label class="tog">Franse stem<select id="selFR">${voiceOpts('fr',vFR)}</select></label>
+   <label class="tog">Toonhoogte Nederlands<input type="range" id="nlP" min="0.8" max="1.6" step="0.05" value="${S.nlPitch||1.15}"></label>
+   <label class="tog">Tempo Nederlands<input type="range" id="nlR" min="0.75" max="1.25" step="0.05" value="${S.nlRate||1}"></label>
+   <div class="row"><button class="btn alt sm" id="test">Test de stemmen</button><button class="btn sun sm" id="recB">🎙️ Zelf inspreken (${REC.size} van ${nlLines().flatMap(g=>g[1]).length})</button></div>
+   <p class="note">Ingesproken zinnen gebruikt het spel in plaats van de computerstem. Ze blijven alleen op dit toestel.</p>
+   <div class="row"><button class="btn alt sm" id="chg">Naam, leeftijd of plaats wijzigen</button></div>
    <details><summary class="f" style="min-height:44px;display:flex;align-items:center;font-size:20px">Voor papa en mama</summary>
    <ul>
     <li>Het kind loopt over de echte indeling van Le Castelet: de 67 staanplaatsen (de rode zijn de 8 mobil-homes), de receptie en bar bij de ingang, het zwembad met de pétanquebaan, de mini-club, de speeltuin aan de rivier, het multisportveld, fitness, de pumptrack en de rivier de Doux.</li>
@@ -712,10 +736,58 @@ function settings(){
    </ul></details>
    <div class="row"><button class="btn alt sm" id="rst">Alles opnieuw beginnen</button><button class="btn" data-x>Klaar</button></div></div></div>`;
   $('tNL').onchange=e=>{S.nlHelp=e.target.checked;save()};$('tSL').onchange=e=>{S.slow=e.target.checked;save()};
-  $('test').onclick=()=>say([['Bonjour '+S.name+' ! Bienvenue au Castelet !','fr',1.1],['Hoor je dit? Dan werkt de stem.','nl']]);
+  $('test').onclick=()=>say([['Bonjour '+S.name+' ! Bienvenue au Castelet !','fr',1.1],['Hoi '+S.name+'! Hoor je mij? Zo klinkt de Nederlandse stem.','nl']]);
+  $('selNL').onchange=e=>{S.vNL=e.target.value;save();pickV();say([['Hoi! Zo klinkt deze stem.','nl']])};
+  $('selFR').onchange=e=>{S.vFR=e.target.value;save();pickV();say([['Bonjour ! Voilà ma voix.','fr',1.1]])};
+  $('nlP').onchange=e=>{S.nlPitch=+e.target.value;save();say([['Zo klink ik nu.','nl']])};
+  $('nlR').onchange=e=>{S.nlRate=+e.target.value;save();say([['Zo snel praat ik nu.','nl']])};
+  $('recB').onclick=recorder;
   $('chg').onclick=()=>{S.setup=0;save();setup(0)};
   $('rst').onclick=()=>{const b=$('rst');if(b.dataset.c){S=Object.assign({},DEF);save();$('layer').innerHTML='';boot()}else{b.dataset.c=1;b.textContent='Zeker weten? Tik nog eens'}};
   $('sh').onclick=e=>{if(e.target.closest('[data-x]')||e.target.id==='sh')$('layer').innerHTML=''};
+}
+
+function voiceOpts(lang,cur){
+  const vs=VOICES.filter(v=>new RegExp('^'+lang,'i').test(v.lang));
+  if(!vs.length)return '<option>Standaard</option>';
+  return vs.map(v=>`<option value="${esc(v.name)}" ${cur&&cur.name===v.name?'selected':''}>${esc(v.name.replace(/^(Google|Microsoft) /,''))}${v.localService?'':' (online)'}</option>`).join('');
+}
+const BASE_NL=['Hoi! Ik ben Gaston de kikker. Hoe heet jij?','Hoe oud ben jij?','Waar slapen jullie? Tik op jullie nummer op de kaart.','Zeg maar na','Je hebt een stukje van de schatkaart!','We gaan met de auto op pad!'];
+function nlLines(){
+  const g=[['Begin en algemeen',BASE_NL.slice()]],seen=new Set(BASE_NL);
+  for(const id in ACTS){const a=ACTS[id],l=[];
+    for(const st of a.steps){const t=st[2];if(!t||(st[0]==='s'&&/^Zeg:/.test(t))||seen.has(t))continue;seen.add(t);l.push(t)}
+    if(l.length)g.push([a.fr,l])}
+  return g;
+}
+const fillNL=t=>t.replace(/\{name\}/g,S.name||'…').replace(/\{n\}/g,String(S.pitch||''));
+let mstream=null,mrec=null,mkey=null;
+function recorder(){
+  const groups=nlLines(),all=groups.flatMap(g=>g[1]);
+  const row=k=>`<div class="rl" data-k="${esc(k)}"><span>${esc(fillNL(k))}</span><button class="rb rec" aria-label="Opnemen">●</button><button class="rb play" aria-label="Afspelen" ${REC.has(k)?'':'disabled'}>▶</button><button class="rb del" aria-label="Wissen" ${REC.has(k)?'':'disabled'}>✕</button></div>`;
+  $('layer').innerHTML=`<div class="sheet" id="sh"><div class="card left"><h2 style="text-align:center">Zelf inspreken</h2>
+   <p>Tik op <b>●</b>, lees de zin voor en tik op <b>■</b> om te stoppen. Met <b>▶</b> luister je terug. Lees met plezier en een beetje overdreven: kinderen vinden dat leuk.</p>
+   <p class="note" id="rc">${REC.size} van ${all.length} zinnen ingesproken. Niet ingesproken zinnen leest de computerstem voor. Zinnen met de naam of het plaatsnummer neem je op zoals ze hier staan.</p>
+   ${groups.map(g=>`<h3 style="margin-top:10px">${esc(g[0])}</h3>${g[1].map(row).join('')}`).join('')}
+   <div class="row" style="position:sticky;bottom:0;background:var(--paper);padding-top:8px"><button class="btn" data-x>Klaar</button></div></div></div>`;
+  const upd=r=>{const k=r.dataset.k;r.querySelector('.play').disabled=!REC.has(k);r.querySelector('.del').disabled=!REC.has(k);r.classList.toggle('has',REC.has(k));$('rc').textContent=`${REC.size} van ${all.length} zinnen ingesproken.`};
+  document.querySelectorAll('.rl').forEach(r=>r.classList.toggle('has',REC.has(r.dataset.k)));
+  const stopRec=()=>{if(mrec&&mrec.state!=='inactive')mrec.stop()};
+  $('sh').onclick=async e=>{
+    if(e.target.closest('[data-x]')){stopRec();setTimeout(()=>{if(mstream){mstream.getTracks().forEach(t=>t.stop());mstream=null}},300);$('layer').innerHTML='';return}
+    const b=e.target.closest('.rb');if(!b)return;const r=b.closest('.rl'),k=r.dataset.k;
+    if(b.classList.contains('play')){say([[fillNL(k),'nl',0,k]]);return}
+    if(b.classList.contains('del')){await delRec(k);upd(r);return}
+    if(mrec&&mrec.state==='recording'){const same=mkey===k;stopRec();if(same)return}
+    stopSay();
+    try{if(!mstream)mstream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}
+    catch(err){$('rc').textContent='De microfoon mag niet gebruikt worden. Sta de microfoon toe in Chrome (slotje naast het adres) en probeer opnieuw.';return}
+    const chunks=[];mkey=k;mrec=new MediaRecorder(mstream);
+    mrec.ondataavailable=ev=>{if(ev.data.size)chunks.push(ev.data)};
+    mrec.onstop=async()=>{b.textContent='●';r.classList.remove('on');if(chunks.length){await putRec(k,new Blob(chunks,{type:mrec.mimeType||'audio/webm'}));upd(r)}};
+    mrec.start();b.textContent='■';r.classList.add('on');
+    setTimeout(()=>{if(mkey===k&&mrec&&mrec.state==='recording')mrec.stop()},20000);
+  };
 }
 
 /* ---------- setup ---------- */
