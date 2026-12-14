@@ -44,7 +44,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
 .w3b button{width:52px;height:52px;border-radius:50%;background:#fff;font-size:26px;font-weight:800;box-shadow:0 4px 0 rgba(0,0,0,.2)}
 .talk{position:absolute;left:50%;transform:translateX(-50%);bottom:max(160px,calc(env(safe-area-inset-bottom) + 160px));min-height:60px;padding:0 26px;border-radius:99px;background:var(--sun);color:var(--ink);font-family:Fredoka;font-weight:600;font-size:22px;box-shadow:0 5px 0 rgba(0,0,0,.2);white-space:nowrap;animation:pop .25s}
 .talk[hidden]{display:none}
-.w3act{position:absolute;left:50%;transform:translateX(-50%);bottom:max(232px,calc(env(safe-area-inset-bottom) + 232px));min-height:56px;padding:0 24px;border-radius:99px;background:#2a9dd8;color:#fff;font-family:Fredoka;font-weight:600;font-size:21px;box-shadow:0 5px 0 rgba(0,0,0,.2);white-space:nowrap;animation:pop .25s}
+.w3act{position:absolute;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 82px);min-height:56px;padding:0 24px;border-radius:99px;background:#2a9dd8;color:#fff;font-family:Fredoka;font-weight:600;font-size:21px;box-shadow:0 5px 0 rgba(0,0,0,.2);white-space:nowrap;animation:pop .25s}
 .w3act[hidden]{display:none}
 .w3load{position:absolute;inset:0;display:grid;place-items:center;font-family:Fredoka;font-size:24px;color:#1b2440;background:#a8dcff;pointer-events:none}
 .ctl button{width:52px;height:52px;border-radius:50%;background:#fff;font-size:26px;font-weight:800;box-shadow:0 4px 0 rgba(0,0,0,.2);display:grid;place-items:center}
@@ -113,6 +113,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
 .sw{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
 .sw button{width:62px;height:62px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 3px #e3e0d6}
 .sw button[aria-pressed=true]{box-shadow:0 0 0 4px var(--ink)}
+.gd{display:flex;gap:14px;justify-content:center;margin-bottom:14px}
+.gd button{width:120px;padding:10px 0;border-radius:20px;background:#fff;border:3px solid #e3e0d6;font-size:46px;line-height:1.1;display:flex;flex-direction:column;align-items:center}
+.gd button span{font-family:Fredoka;font-size:18px;font-weight:600;color:var(--ink)}
+.gd button[aria-pressed=true]{border-color:var(--ink);background:#fff6d8}
 .ages button,.kinds button{min-width:84px;min-height:84px;border-radius:22px;background:#fff;border:3px solid #e3e0d6;font-family:Fredoka;font-weight:700;font-size:34px}
 .kinds button{font-size:16px;display:grid;justify-items:center;gap:2px;padding:8px}
 .kinds svg{width:64px;height:48px}
@@ -821,9 +825,11 @@ function setup(n){
     say([['Quel âge as-tu ?','fr',1.5],['Hoe oud ben jij?','nl']]);
     L.querySelector('.ages').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.age=+b.dataset.a;save();say([[`J'ai ${numFR(S.age)} ans !`,'fr',1.2]]);setup(2)};
   }else if(n===2){
-    L.innerHTML=`<div class="sheet"><div class="card"><h2>Kies je kleur</h2><div class="sw">${COLORS.map(c=>`<button data-c="${c}" style="background:${c}" aria-pressed="${S.color===c}" aria-label="kleur"></button>`).join('')}</div><button class="btn" id="go">Verder ▶</button></div></div>`;
+    L.innerHTML=`<div class="sheet"><div class="card"><h2>Ben je een jongen of een meisje?</h2><div class="gd"><button data-g="g" aria-pressed="${S.gender!=='f'}">👦<span>Garçon</span></button><button data-g="f" aria-pressed="${S.gender==='f'}">👧<span>Fille</span></button></div><h2>Kies je kleur</h2><div class="sw">${COLORS.map(c=>`<button data-c="${c}" style="background:${c}" aria-pressed="${S.color===c}" aria-label="kleur"></button>`).join('')}</div><button class="btn" id="go">Verder ▶</button></div></div>`;
     const names={'#ff4b3e':'rouge','#2463eb':'bleu','#ffc83d':'jaune','#2fa84f':'vert','#8e5cf2':'violet','#ff7ab6':'rose'};
     L.querySelector('.sw').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.color=b.dataset.c;save();L.querySelectorAll('.sw button').forEach(x=>x.setAttribute('aria-pressed',x===b));say([[names[S.color]+' !','fr',1.2]])};
+    L.querySelector('.gd').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.gender=b.dataset.g;save();L.querySelectorAll('.gd button').forEach(x=>x.setAttribute('aria-pressed',x===b));say([[S.gender==='f'?'Je suis une fille !':'Je suis un garçon !','fr',1.1]])};
+    if(!S.gender){S.gender='g';save()}
     $('go').onclick=()=>setup(3);
   }else if(n===3){
     L.innerHTML='';S.where='camp';renderMap(true);picking=true;S.zoom=$('box').clientWidth<700?1.9:1.2;sizeMap();
