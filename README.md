@@ -18,3 +18,9 @@ In het zwembad kun je springen en zwemmen; wie in de rivier springt, drijft weg 
 
 ## Speurtocht
 De kompasknop 🧭 bovenin toont de volgende opdracht. De 14 opdrachten staan in een vaste volgorde (`QUEST` in `index.html`), van groeten en tellen tot bestellen, het weer en het lichaam. Na elke opdracht krijgt het kind een hint (Frans en Nederlands) naar de volgende persoon. In 3D wijzen een gele pijl bij het kind en een lichtzuil bij de persoon de weg. Een opdracht die al gedaan is, wordt overgeslagen.
+
+## Level 2
+Na de hele speurtocht van level 1 gaat level 2 open (`QUEST2`, 8 opdrachten): "je ne comprends pas", tellen tot 20, betalen, familie, kleren, de weg vragen, pijn en gevoelens, en de dagen en de tijd.
+
+## Het woordenhoekje
+In de mini-club kan het kind altijd oefenen, los van de speurtocht. Er zijn vijf spelvormen: luister en tik, memory (plaatje bij woord), verbinden, zeg het (microfoon) en goed of fout. Elk level heeft eigen onderwerpen (`WORDS`/`WT` in `index.html`). De beste score per spel wordt bewaard als sterren.

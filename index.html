@@ -59,6 +59,18 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
 .qhint{background:#fff6d8;border:3px solid #ffd23f;border-radius:20px;padding:12px 14px;margin:8px 0 12px;text-align:left;font-size:17px;line-height:1.35}
 .qhint .fr{font-family:Fredoka;font-weight:600;font-size:21px;color:#1b2440;margin:4px 0}
 .opt.quest{border-color:#ffd23f;background:#fff6d8}
+.tabs,.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:6px 0 10px}
+.tabs button,.chips button{min-height:44px;padding:0 16px;border-radius:99px;background:#fff;border:3px solid #e3e0d6;font-family:Fredoka;font-weight:600;font-size:16px;color:var(--ink)}
+.tabs button[aria-pressed=true],.chips button[aria-pressed=true]{border-color:var(--ink);background:#fff6d8}
+.tabs button:disabled{opacity:.5}
+.num{font-family:Fredoka;font-weight:700;font-size:54px;color:var(--ink)}
+.btn.vf{min-width:140px;justify-content:center}.btn.vf.no{background:var(--red)}
+.mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:min(100%,520px)}
+.mc{aspect-ratio:3/4;border-radius:18px;background:#2a9dd8;color:#fff;font-family:Fredoka;font-weight:700;font-size:40px;box-shadow:0 4px 0 rgba(0,0,0,.15);display:grid;place-items:center;padding:4px}
+.mc.open{background:#fff;color:var(--ink);border:3px solid #eadfca}.mc.word{font-size:17px;line-height:1.1}.mc.good{border-color:#4fb24a;background:#e9f8e2}
+.rlk{display:grid;grid-template-columns:1fr 1.4fr;gap:14px;width:min(100%,460px)}.rlk>div{display:flex;flex-direction:column;gap:10px}
+.rp,.rw{min-height:76px;border-radius:18px;background:#fff;border:3px solid #eadfca;font-size:44px;box-shadow:0 4px 0 rgba(0,0,0,.08)}
+.rw{font-family:Fredoka;font-weight:600;font-size:20px;color:var(--ink)}.rp.sel{border-color:var(--blue);background:#e6f1ff}.rw.bad{border-color:var(--red);animation:shake .3s}
 .pitch{cursor:pointer}
 .picking .pitch rect{stroke:#ffd23f}
 #me.walk .legs{animation:bob .3s infinite}
@@ -345,6 +357,80 @@ const ACTS={
   ['s','Il fait soleil !','Zeg: De zon schijnt!',['soleil']],
   ['t','Bonne journée !','Fijne dag!'],
   ['s','Bonne journée, monsieur !','Zeg: Fijne dag, meneer!',['journee','bonne']]]},
+ /* ---- level 2 ---- */
+ comprends:{who:'gaston',bg:'#9fd8f0',fr:'La phrase magique',lv:2,steps:[
+  ['t',"Coâ ! Aujourd'hui, une phrase magique !",'Kwaak! Vandaag leer je een toverzin. Als je iets niet snapt, zeg je dit.'],
+  ['s','Je ne comprends pas.','Zeg: Ik begrijp het niet.',['comprends','comprend']],
+  ['t','Et quand on parle trop vite, tu dis…','En als iemand te snel praat, zeg je…'],
+  ['s',"Encore une fois, s'il vous plaît !",'Zeg: Nog een keer, alstublieft!',['encore','fois']],
+  ['s',"Plus lentement, s'il vous plaît.",'Zeg: Langzamer, alstublieft.',['lentement']],
+  ['p','Comment on dit: ik begrijp het niet ?','Welk plaatje hoort bij: ik begrijp het niet?',[['🤷','je ne comprends pas'],['👋','bonjour'],['🙏','merci']],0],
+  ['t','Bravo ! Maintenant, tu peux toujours demander !','Bravo! Nu kun je het altijd vragen!']]},
+ nombres:{who:'nathan',bg:'#a8e07a',fr:"Jusqu'à vingt",lv:2,steps:[
+  ['t',"Salut ! On compte les buts jusqu'à vingt !",'Hoi! We tellen de goals tot twintig!'],
+  ['s','Onze, douze, treize, quatorze, quinze…','Tel mee: elf, twaalf, dertien, veertien, vijftien',['onze','douze','treize','quatorze','quinze']],
+  ['s','Seize, dix-sept, dix-huit, dix-neuf, vingt !','Tel verder: zestien, zeventien, achttien, negentien, twintig',['seize','vingt','sept','huit','neuf']],
+  ['p','Montre-moi douze !','Tik op het goede getal',[['12','douze'],['20','vingt'],['15','quinze']],0],
+  ['p','Et dix-huit ?','Tik op het goede getal',[['13','treize'],['18','dix-huit'],['16','seize']],1],
+  ['p','Et vingt ?','Tik op het goede getal',[['20','vingt'],['12','douze'],['17','dix-sept']],0],
+  ['s',"J'ai marqué vingt buts !",'Zeg: Ik heb twintig goals gemaakt!',['vingt','marque','buts']],
+  ['t','Incroyable ! Champion !','Ongelofelijk! Kampioen!']]},
+ prix:{who:'hugo',bg:'#ffd9a8',fr:'Ça fait combien ?',lv:2,steps:[
+  ['t','Bonjour ! Tu veux acheter quelque chose ?','Hallo! Wil je iets kopen?'],
+  ['s','Ça fait combien ?','Zeg: Hoeveel kost het?',['combien']],
+  ['t','La glace ? Ça fait trois euros.','Het ijsje? Dat kost drie euro.'],
+  ['p','Montre-moi trois euros !','Tik op het goede bedrag',[['coin:1','un euro'],['coin:3','trois euros'],['coin:5','cinq euros']],1],
+  ['t','Et une crêpe, ça fait quatre euros.','En een pannenkoek kost vier euro.'],
+  ['p','Combien ? Quatre euros !','Tik op het goede bedrag',[['coin:4','quatre euros'],['coin:2','deux euros'],['coin:10','dix euros']],0],
+  ['s','Voilà, monsieur !','Zeg: Alstublieft, meneer!',['voila']],
+  ['t','Merci ! Et voilà ta monnaie.','Dankjewel! En hier is je wisselgeld.'],
+  ['s','Merci, bonne journée !','Zeg: Dankjewel, fijne dag!',['merci','journee']]]},
+ famille:{who:'lea',bg:'#ffc2d8',fr:'Ma famille',lv:2,steps:[
+  ['t','Salut ! Voilà ma famille !','Hoi! Dit is mijn familie!'],
+  ['p','Où est mon papa ?','Waar is de papa van Léa?',[['👩','maman'],['👨','papa'],['👶','le bébé']],1],
+  ['p','Et ma maman ?','En de mama?',[['👩','maman'],['👴','papy'],['👧','ma sœur']],0],
+  ['p','Et mon petit frère ?','En het broertje?',[['👵','mamie'],['👦','mon frère'],['👨','papa']],1],
+  ['t','Et toi ? Qui est avec toi en vacances ?','En jij? Met wie ben jij op vakantie?'],
+  ['s','C’est mon papa et ma maman.','Zeg: Dit is mijn papa en mijn mama.',['papa','maman']],
+  ['c','Tu as un frère ou une sœur ?','Heb jij een broer of zus? Kies maar',[['👦','un frère','frere'],['👧','une sœur','soeur'],['👦👧','un frère et une sœur','et']]],
+  ['s',"J'ai {x}.",'Zeg wat jij hebt',['{k}','frere','soeur']],
+  ['t','Super ! À bientôt !','Super! Tot snel!']]},
+ maillot:{who:'ines',bg:'#7fd0f0',fr:'Mes vêtements',lv:2,steps:[
+  ['t',"Coucou ! On va à la piscine. Qu'est-ce qu'on met ?",'Hoi! We gaan naar het zwembad. Wat trek je aan?'],
+  ['p','Le maillot de bain !','Waar is het zwempak?',[['👕','le t-shirt'],['🩱','le maillot de bain'],['👟','les chaussures']],1],
+  ['p','Et les tongs ?','En de slippers?',[['🩴','les tongs'],['🧥','le manteau'],['👗','la robe']],0],
+  ['p','Il fait froid ce soir… Où est le manteau ?',"Het is koud vanavond. Waar is de jas?",[['🩳','le short'],['🧥','le manteau'],['🩱','le maillot']],1],
+  ['s','Je mets mon maillot de bain.','Zeg: Ik doe mijn zwempak aan.',['maillot','mets']],
+  ['a','Mets ta casquette !','Zet je pet op!','🧢'],
+  ['s',"J'ai chaud ! Je vais nager !",'Zeg: Ik heb het warm! Ik ga zwemmen!',['nager','chaud']]]},
+ perdu:{who:'camille',bg:'#9ad8c9',fr:'Je suis perdu',lv:2,steps:[
+  ['t','Oh ! Ça va ? Tu es perdu{e} ?','Oh! Gaat het? Ben je verdwaald?'],
+  ['s','Oui, je suis perdu{e}.','Zeg: Ja, ik ben verdwaald.',['perdu','perdue']],
+  ['t','Pas de panique ! Quel est ton numéro ?','Geen paniek! Wat is je plaatsnummer?'],
+  ['s','Numéro {num} !','Zeg je plaatsnummer in het Frans',['{n}','{num}','numero']],
+  ['t','Écoute bien : tu vas tout droit…','Luister goed: je loopt rechtdoor…'],
+  ['p','Tout droit !','Welke pijl is: rechtdoor?',[['⬅️','à gauche'],['⬆️','tout droit'],['➡️','à droite']],1],
+  ['p','… puis à gauche !','En dan: linksaf. Welke pijl?',[['➡️','à droite'],['⬅️','à gauche'],['⬆️','tout droit']],1],
+  ['p','… et à droite !','En dan: rechtsaf. Welke pijl?',[['⬆️','tout droit'],['⬅️','à gauche'],['➡️','à droite']],2],
+  ['s','Merci, madame !','Zeg: Dankjewel, mevrouw!',['merci','madame']],
+  ['t','De rien ! Tes parents t’attendent !','Graag gedaan! Je ouders wachten op je!']]},
+ bobo:{who:'coach',bg:'#ffb3a8',fr:"J'ai mal !",lv:2,steps:[
+  ['t','Aïe ! Tu es tombé{e} ? Ça va ?','Au! Ben je gevallen? Gaat het?'],
+  ['s','J’ai mal au genou.','Zeg: Mijn knie doet pijn.',['mal','genou']],
+  ['p','Montre-moi : j’ai mal au ventre.','Welk plaatje is: buikpijn?',[['🦶','au pied'],['🤕','à la tête'],['🤢','au ventre']],2],
+  ['p','Et : j’ai mal à la tête.','En: hoofdpijn?',[['🤕','à la tête'],['🦷','aux dents'],['🦶','au pied']],0],
+  ['p','Montre-moi : je suis fatigué.','Welk gezicht is: moe?',[['😀','content'],['😴','fatigué'],['😢','triste']],1],
+  ['p','Et : je suis content !','En: blij?',[['😢','triste'],['😠','fâché'],['😀','content']],2],
+  ['s','Ça va mieux, merci !','Zeg: Het gaat beter, dankjewel!',['mieux','merci']],
+  ['t',"Super ! Un pansement et c'est fini !",'Super! Een pleister erop en klaar!']]},
+ jours:{who:'tim',bg:'#ffc83d',fr:'Les jours',lv:2,steps:[
+  ['t',"Hello ! Euh… Aujourd'hui, on apprend les jours !",'Vandaag leren we de dagen van de week!'],
+  ['s','Lundi, mardi, mercredi…','Zeg: maandag, dinsdag, woensdag',['lundi','mardi','mercredi']],
+  ['s','Jeudi, vendredi, samedi, dimanche !','Zeg: donderdag, vrijdag, zaterdag, zondag',['jeudi','vendredi','samedi','dimanche']],
+  ['p','Le soir, avant de dormir, on dit… ?',"Wat zeg je 's avonds voor het slapen?",[['🌅','bonjour'],['🌙','bonne nuit'],['☀️','bonne journée']],1],
+  ['p','Quelle heure est-il ? Il est huit heures !','Hoe laat is het? Acht uur!',[['🕗','huit heures'],['🕒','trois heures'],['🕛','midi']],0],
+  ['t',"Demain, c'est la mini-disco !",'Morgen is het mini-disco!'],
+  ['s','À demain, Tim !','Zeg: Tot morgen, Tim!',['demain']]]},
  /* outside the campsite */
  boulangerie:{who:'rose',bg:'#ffd9a8',fr:'La boulangerie',piece:0,steps:[
   ['t','Bonjour ! Qu’est-ce que tu veux ?','Goedendag! Wat wil je hebben?'],
@@ -410,15 +496,27 @@ const QUEST=[
  {act:'disco',loc:'bar',fr:"C'est l'heure de la mini-disco !",nl:'Het is tijd voor de mini-disco op het terras van de bar! Tim wacht op je.'},
  {act:'sanitaire',loc:'sanitaire',fr:'Avant de dormir, on se brosse les dents !',nl:'Voor het slapen gaan poets je je tanden. Ga naar het wc-gebouw met de gele band.'},
  {act:'riviere',loc:'riviere',fr:"Gaston t'attend à la rivière !",nl:'Gaston de kikker wacht op zijn steen in de rivier.'}];
-const questIdx=()=>{const i=QUEST.findIndex(q=>!S.done[q.act]);return i};
-const questCur=()=>{const i=questIdx();return i<0?null:QUEST[i]};
+const QUEST2=[
+ {act:'comprends',loc:'riviere',fr:'Gaston connaît une phrase magique. Va à la rivière !',nl:'Level 2! Gaston kent een toverzin voor als je iets niet begrijpt. Ga naar de rivier.'},
+ {act:'nombres',loc:'foot',fr:"Nathan compte les buts jusqu'à vingt !",nl:'Nathan wil tellen tot twintig. Hij is op het sportveld.'},
+ {act:'prix',loc:'bar',fr:'Avec les grands nombres, on peut payer au bar !',nl:'Met de grote getallen kun je betalen. Ga naar Hugo bij de bar.'},
+ {act:'famille',loc:'jeux',fr:'Léa veut te présenter sa famille.',nl:'Léa wil je haar familie laten zien. Ze is bij de speeltuin.'},
+ {act:'maillot',loc:'piscine',fr:"Inès va nager. Qu'est-ce qu'on met ?",nl:'Inès gaat zwemmen. Wat trek je aan? Ga naar het zwembad.'},
+ {act:'perdu',loc:'accueil',fr:"Oh non… tu es perdu{e} ? Va à l'accueil !",nl:'Oei, je bent verdwaald! Camille bij de receptie helpt je.'},
+ {act:'bobo',loc:'fitness',fr:'Attention en courant ! Le coach t’aide.',nl:'Pas op met rennen! De coach bij de sporttoestellen helpt als je valt.'},
+ {act:'jours',loc:'club',fr:'Tim apprend les jours de la semaine au mini-club.',nl:'Tim leert de dagen van de week in de mini-club.'}];
+const lvl2=()=>QUEST.every(q=>S.done[q.act]);
+const questList=()=>lvl2()?QUEST2:QUEST;
+const questIdx=()=>questList().findIndex(q=>!S.done[q.act]);
+const questCur=()=>{const i=questIdx();if(i<0)return null;const q=questList()[i];return Object.assign({},q,{fr:q.fr.replace(/\{e\}/g,S.gender==='f'?'e':'')})};
+const visActs=l=>l.acts.filter(a=>ACTS[a].lv!==2||lvl2());
 function questWho(q){const c=CH[ACTS[q.act].who];return c?c.n:''}
 function questSay(q){return say([[q.fr,'fr',1.05],S.nlHelp?[q.nl,'nl']:null])}
 function questGo(q){$('layer').innerHTML='';if(W3&&W3.active){W3.goTo(q.loc)}else{const l=LOCS.find(o=>o.id===q.loc);if(l&&S.where==='camp')walk(route(pos,[l.x,l.y+70]),()=>openLoc(l))}}
 function questSheet(){
   const q=questCur();
   $('layer').innerHTML=`<div class="sheet" id="sh"><div class="card"><h2>🧭 De speurtocht</h2>
-   ${q?`<p class="note">Opdracht ${questIdx()+1} van ${QUEST.length}</p><div class="qhint"><b>${esc(questWho(q))} · ${esc(ACTS[q.act].fr)}</b><div class="fr">${esc(q.fr)}</div><div>${esc(q.nl)}</div></div>
+   ${q?`<p class="note">Level ${lvl2()?2:1} · opdracht ${questIdx()+1} van ${questList().length}</p><div class="qhint"><b>${esc(questWho(q))} · ${esc(ACTS[q.act].fr)}</b><div class="fr">${esc(q.fr)}</div><div>${esc(q.nl)}</div></div>
    <div class="row"><button class="btn alt sm" id="qs">${SPK} Luister</button><button class="btn" id="qg">Breng me erheen ▶</button></div>`
    :`<p class="f" style="font-size:20px">Je hebt de hele speurtocht gedaan! ${pieceCount()>=9&&!S.treasure?'De schat ligt bij de rivier. Zoek de kist!':'Super!'}</p>`}
    <button class="btn alt" data-x>Verder spelen</button></div></div>`;
@@ -428,16 +526,16 @@ function questSheet(){
 
 /* map locations */
 const LOCS=[
- {id:'accueil',fr:"L'accueil",x:1080,y:968,em:'🛎️',acts:['accueil']},
- {id:'bar',fr:'Le bar',x:1232,y:968,em:'🍦',acts:['glace','soif','pain','disco']},
- {id:'piscine',fr:'La piscine',x:1178,y:770,em:'🏊',acts:['piscine']},
+ {id:'accueil',fr:"L'accueil",x:1080,y:968,em:'🛎️',acts:['accueil','perdu']},
+ {id:'bar',fr:'Le bar',x:1232,y:968,em:'🍦',acts:['glace','soif','pain','disco','prix']},
+ {id:'piscine',fr:'La piscine',x:1178,y:770,em:'🏊',acts:['piscine','maillot']},
  {id:'petanque',fr:'Pétanque',x:1278,y:812,em:'⚪',acts:['petanque','soleil']},
- {id:'club',fr:'Le mini-club',x:1185,y:600,em:'🎨',acts:['club']},
- {id:'jeux',fr:'Les jeux',x:655,y:735,em:'🛝',acts:['cache','jeux']},
- {id:'foot',fr:'Le foot',x:650,y:1160,em:'⚽',acts:['foot']},
- {id:'fitness',fr:'Fitness',x:600,y:1420,em:'💪',acts:['fitness']},
+ {id:'club',fr:'Le mini-club',x:1185,y:600,em:'🎨',acts:['club','jours']},
+ {id:'jeux',fr:'Les jeux',x:655,y:735,em:'🛝',acts:['cache','jeux','famille']},
+ {id:'foot',fr:'Le foot',x:650,y:1160,em:'⚽',acts:['foot','nombres']},
+ {id:'fitness',fr:'Fitness',x:600,y:1420,em:'💪',acts:['fitness','bobo']},
  {id:'pump',fr:'Pumptrack',x:615,y:1785,em:'🚲',acts:['pump']},
- {id:'riviere',fr:'Le Doux',x:420,y:1120,em:'🐸',acts:['riviere']},
+ {id:'riviere',fr:'Le Doux',x:420,y:1120,em:'🐸',acts:['riviere','comprends']},
  {id:'sanitaire',fr:'Sanitaire',x:982,y:1490,em:'🚿',acts:['sanitaire']},
  {id:'sortie',fr:'Sortir',x:1385,y:960,em:'🚗',acts:[],out:1}
 ];
@@ -456,7 +554,7 @@ const OUT=[
 
 /* ---------- state ---------- */
 const KEY='castelet-v1';
-const DEF={setup:0,gender:'',name:'',age:6,color:'#ff4b3e',pitch:0,kind:'tente',nlHelp:true,slow:false,pts:0,done:{},pos:null,zoom:0,where:'camp',seen:{}};
+const DEF={setup:0,gender:'',prac:{},name:'',age:6,color:'#ff4b3e',pitch:0,kind:'tente',nlHelp:true,slow:false,pts:0,done:{},pos:null,zoom:0,where:'camp',seen:{}};
 let S=Object.assign({},DEF);
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -585,7 +683,7 @@ function campMap(pick){
   </svg>`;
 }
 function locSVG(l){
-  const dn=l.acts.length&&l.acts.every(a=>S.done[a]);
+  const dn=l.acts.length&&visActs(l).every(a=>S.done[a]);
   const isNew=l.acts.some(a=>PIECES.includes(a)&&!S.done[a])||l.id==='tresor';
   const qc=questCur(),isQ=qc&&qc.loc===l.id&&S.where==='camp';
   return `<g class="loc ${isNew?'new':''} ${isQ?'quest':''}" data-loc="${l.id}" transform="translate(${l.x} ${l.y})"><g class="bob"><circle r="58" fill="#000" opacity=".18" cy="8"/><circle r="56" fill="${l.id==='tresor'?'#ffd23f':'#fff'}" stroke="${isQ?'#ffd23f':dn?'#e0a526':l.out?'#2463eb':'#ff4b3e'}" stroke-width="${isQ?14:9}"/>${isQ?'<text x="-44" y="-34" font-size="40">🧭</text>':''}<text y="21" text-anchor="middle" font-size="58">${l.em}</text>${dn?'<circle cx="42" cy="-42" r="20" fill="#e0a526" stroke="#fff" stroke-width="4"/><text x="42" y="-33" text-anchor="middle" font-size="24" fill="#fff">★</text>':''}</g><rect x="-80" y="64" width="160" height="40" rx="20" fill="rgba(27,36,64,.85)"/><text y="92" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="26" fill="#fff">${esc(l.fr)}</text></g>`;
@@ -679,17 +777,18 @@ $('wrap').addEventListener('click',e=>{
 /* ---------- scenes ---------- */
 let A=null; // running activity
 function openLoc(l){
-  if(l.acts.length===1)return openAct(l.acts[0]);
+  const acts=visActs(l);
+  if(acts.length===1&&l.id!=='club')return openAct(acts[0]);
   const html=`<div class="sheet" id="sh"><div class="card"><h2>${esc(l.fr)}</h2><p class="note">Wat wil je doen?</p>
-   <div class="opts">${l.acts.map(a=>`<button class="opt ${(questCur()||{}).act===a?'quest':''}" data-a="${a}">${{glace:'🍦',pain:'🥐',disco:'🪩',soif:'🥤',cache:'🙈',jeux:'🛝',soleil:'☀️',petanque:'⚪'}[a]||'⭐'}<small>${(questCur()||{}).act===a?'🧭 ':''}${esc(ACTS[a].fr)}${S.done[a]?' ★':''}</small></button>`).join('')}</div>
+   <div class="opts">${l.id==='club'?`<button class="opt quest" data-p="1">📚<small>Het woordenhoekje</small></button>`:''}${acts.map(a=>`<button class="opt ${(questCur()||{}).act===a?'quest':''}" data-a="${a}">${{glace:'🍦',pain:'🥐',disco:'🪩',soif:'🥤',cache:'🙈',jeux:'🛝',soleil:'☀️',petanque:'⚪',accueil:'🛎️',perdu:'🗺️',prix:'💶',famille:'👪',nombres:'🔢',maillot:'🩱',bobo:'🩹',jours:'📅',comprends:'🤷',club:'🎨',piscine:'🏊',foot:'⚽',fitness:'💪',riviere:'🐸'}[a]||'⭐'}<small>${(questCur()||{}).act===a?'🧭 ':''}${esc(ACTS[a].fr)}${S.done[a]?' ★':''}</small></button>`).join('')}</div>
    <button class="btn alt" data-x>Terug</button></div></div>`;
   $('layer').innerHTML=html;say([[l.fr+' !','fr',1]]);
-  $('sh').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.a)openAct(b.dataset.a);else $('layer').innerHTML=''};
+  $('sh').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.p)openPractice();else if(b.dataset.a)openAct(b.dataset.a);else $('layer').innerHTML=''};
 }
 function fill(s){
   if(!A)return s;
   return String(s).replace(/\{name\}/g,S.name||'').replace(/\{num\}/g,numFR(S.pitch||1)).replace(/\{n\}/g,String(S.pitch||1)).replace(/\{age\}/g,numFR(S.age)).replace(/\{a\}/g,String(S.age))
-   .replace(/\{X\}/g,A.ch?A.ch[1][0].toUpperCase()+A.ch[1].slice(1):'').replace(/\{x\}/g,A.ch?A.ch[1]:'').replace(/\{k\}/g,A.ch?A.ch[2]:'').replace(/\{kindfr\}/g,KINDS[S.kind][0]);
+   .replace(/\{X\}/g,A.ch?A.ch[1][0].toUpperCase()+A.ch[1].slice(1):'').replace(/\{x\}/g,A.ch?A.ch[1]:'').replace(/\{k\}/g,A.ch?A.ch[2]:'').replace(/\{kindfr\}/g,KINDS[S.kind][0]).replace(/\{e\}/g,S.gender==='f'?'e':'');
 }
 function openAct(id){
   const act=ACTS[id];A={id,act,i:0,ch:null,tries:0,got:0};
@@ -763,10 +862,11 @@ function listen(target,keys){
   try{rec.start()}catch(e){rec=null}
 }
 function finish(){
-  const id=A.id,act=A.act,first=!S.done[id],wasQ=(questCur()||{}).act===id;
+  const id=A.id,act=A.act,first=!S.done[id],wasQ=(questCur()||{}).act===id,was1=!lvl2();
   if(first&&id!=='intro'){S.done[id]=1;gain(act.piece?30:15)}
   if(wasQ&&first)gain(20);
-  const nq=(wasQ||id==='intro')?questCur():null;
+  const nq=(wasQ||id==='intro')?questCur():null,lvUp=was1&&lvl2();
+  if(lvUp)gain(50);
   if(id==='intro')S.seen.intro=1;
   if(id==='tresor')S.treasure=1;
   save();
@@ -775,13 +875,14 @@ function finish(){
   $('pan').innerHTML=`<h2 style="font-size:34px">Bravo${S.name?' '+esc(S.name):''} !</h2>
    ${piece?`<p class="f" style="font-size:22px">Je hebt een stukje van de schatkaart! (${pc} van 9)</p>${tmap()}`:id==='tresor'?`<div class="act">🏅</div><p class="f" style="font-size:22px">Je hebt de schat van Gaston gevonden!</p>`:`<p class="f" style="font-size:22px">+${A.got} punten</p>`}
    ${pc===9&&piece?`<p class="f" style="font-size:20px;color:#c58a12">De kaart is compleet! De schat ligt bij de rivier. Zoek de kist!</p>`:''}
+ ${lvUp?`<div class="qhint" style="text-align:center"><div style="font-size:44px">🏆</div><b style="font-size:22px">Level 1 is klaar! Level 2 is open!</b><div>Nieuwe opdrachten: tot twintig tellen, betalen, familie, kleren, de weg vragen, pijn en de dagen van de week.</div></div>`:''}
    ${nq?`<div class="qhint">🧭 <b>Volgende: ${esc(questWho(nq))}</b><div class="fr">${esc(nq.fr)}</div><div>${esc(nq.nl)}</div></div>`:wasQ?`<div class="qhint">🧭 <b>Je hebt de hele speurtocht gedaan!</b></div>`:''}
    <div class="row">${nq?`<button class="btn sun" id="qg2">Breng me erheen ▶</button>`:''}<button class="btn${nq?' alt':''}" id="cls2">Naar de kaart</button></div>`;
   $('cls2').onclick=closeAct;
   if(nq)$('qg2').onclick=()=>{closeAct();questGo(nq)};
   confetti();
   say([[piece?'Bravo ! Un morceau de la carte !':id==='tresor'?'Bravo ! Tu as trouvé le trésor !':'Bravo !','fr',1.2],piece&&S.nlHelp?['Je hebt een stukje van de schatkaart!','nl']:null,
-       nq?[nq.fr,'fr',1.05]:null,nq&&S.nlHelp?[nq.nl,'nl']:null]);
+       lvUp?['Bravo ! Niveau deux !','fr',1.2]:null,lvUp&&S.nlHelp?['Level twee is open!','nl']:null,nq?[nq.fr,'fr',1.05]:null,nq&&S.nlHelp?[nq.nl,'nl']:null]);
 }
 function tmap(){
   const on=PIECES.map(a=>!!S.done[a]);
@@ -793,9 +894,116 @@ function tmap(){
 }
 function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const cs=['#ff4b3e','#2463eb','#ffc83d','#4fb24a','#ff9ec4','#fff'];for(let i=0;i<36;i++){const s=document.createElement('span');s.className='conf';s.style.left=Math.random()*100+'vw';s.style.background=cs[i%cs.length];s.style.animationDelay=Math.random()*.5+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),2600)}}
 
+/* ---------- het woordenhoekje: altijd oefenen, vijf spelvormen ---------- */
+const WT={n1:['Tellen 1-10',1,'🔢'],kl:['Kleuren',1,'🎨'],di:['Dieren',1,'🐶'],et:['Eten en drinken',1,'🥐'],li:['Lichaam',1,'✋'],va:['Vakantie',1,'⛺'],
+ n2:['Tellen 11-20',2,'🔢'],fa:['Familie',2,'👪'],kd:['Kleren',2,'👕'],gv:['Gevoelens',2,'😀'],wg:['De weg en de tijd',2,'🧭']};
+const WORDS=[
+ ...['un','deux','trois','quatre','cinq','six','sept','huit','neuf','dix'].map((f,i)=>['n1',['1️⃣','2️⃣','3️⃣','4️⃣','5️⃣','6️⃣','7️⃣','8️⃣','9️⃣','🔟'][i],f,['één','twee','drie','vier','vijf','zes','zeven','acht','negen','tien'][i]]),
+ ['kl','🔴','rouge','rood'],['kl','🔵','bleu','blauw'],['kl','🟡','jaune','geel'],['kl','🟢','vert','groen'],['kl','⚫','noir','zwart'],['kl','⚪','blanc','wit'],['kl','🟠','orange','oranje'],['kl','🟣','violet','paars'],
+ ['di','🐱','le chat','de kat'],['di','🐶','le chien','de hond'],['di','🐟','le poisson','de vis'],['di','🦆','le canard','de eend'],['di','🐸','la grenouille','de kikker'],['di','🐦',"l'oiseau",'de vogel'],['di','🐴','le cheval','het paard'],['di','🐮','la vache','de koe'],['di','🦋','le papillon','de vlinder'],['di','🐰','le lapin','het konijn'],
+ ['et','🥖','la baguette','het stokbrood'],['et','🥐','le croissant','de croissant'],['et','🍦','la glace','het ijsje'],['et','💧',"l'eau",'het water'],['et','🍟','les frites','de patat'],['et','🍎','la pomme','de appel'],['et','🧀','le fromage','de kaas'],['et','🥛','le lait','de melk'],['et','🥞','la crêpe','de pannenkoek'],['et','🍕','la pizza','de pizza'],
+ ['li','✋','la main','de hand'],['li','🦶','le pied','de voet'],['li','👃','le nez','de neus'],['li','👂',"l'oreille",'het oor'],['li','👁️',"l'œil",'het oog'],['li','👄','la bouche','de mond'],['li','🦷','la dent','de tand'],['li','🦵','la jambe','het been'],
+ ['va','☀️','le soleil','de zon'],['va','🌧️','la pluie','de regen'],['va','⛺','la tente','de tent'],['va','🚲','le vélo','de fiets'],['va','⚽','le ballon','de bal'],['va','🛝','le toboggan','de glijbaan'],['va','🏊','la piscine','het zwembad'],['va','🕶️','les lunettes','de zonnebril'],['va','🧢','la casquette','de pet'],
+ ...['onze','douze','treize','quatorze','quinze','seize','dix-sept','dix-huit','dix-neuf','vingt'].map((f,i)=>['n2',String(11+i),f,['elf','twaalf','dertien','veertien','vijftien','zestien','zeventien','achttien','negentien','twintig'][i]]),
+ ['fa','👨','papa','papa'],['fa','👩','maman','mama'],['fa','👦','le frère','de broer'],['fa','👧','la sœur','de zus'],['fa','👴','papy','opa'],['fa','👵','mamie','oma'],['fa','👶','le bébé','de baby'],
+ ['kd','🩱','le maillot de bain','het zwempak'],['kd','🩳','le short','de korte broek'],['kd','👕','le t-shirt','het T-shirt'],['kd','👟','les chaussures','de schoenen'],['kd','👗','la robe','de jurk'],['kd','🧥','le manteau','de jas'],['kd','🩴','les tongs','de slippers'],['kd','🧦','les chaussettes','de sokken'],
+ ['gv','😀','content','blij'],['gv','😢','triste','verdrietig'],['gv','😴','fatigué','moe'],['gv','😨',"j'ai peur",'ik ben bang'],['gv','🤒','malade','ziek'],['gv','😠','fâché','boos'],['gv','🤕',"j'ai mal",'ik heb pijn'],
+ ['wg','⬅️','à gauche','links'],['wg','➡️','à droite','rechts'],['wg','⬆️','tout droit','rechtdoor'],['wg','📍','ici','hier'],['wg','🌙','la nuit','de nacht'],['wg','🌅','le matin','de ochtend'],['wg','🕗','huit heures','acht uur'],['wg','🕛','midi','twaalf uur']];
+const GAMES=[['ecoute','👂','Luister en tik','Écoute et touche'],['memory','🃏','Memory','Memory'],['relie','🔗','Verbinden','Relie !'],['dis','🎤','Zeg het!','Dis-le !'],['vf','👍','Goed of fout?','Vrai ou faux ?']];
+const PRS={lv:1,th:''};let PR=null;
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const prPool=()=>WORDS.filter(w=>PRS.th?w[0]===PRS.th:WT[w[0]][1]===PRS.lv).map(w=>({th:w[0],pic:w[1],fr:w[2],nl:w[3]}));
+const prOthers=(w,n,pool)=>{const same=shuf(pool.filter(o=>o.fr!==w.fr&&o.th===w.th)),rest=shuf(pool.filter(o=>o.fr!==w.fr&&o.th!==w.th));return [...same,...rest].slice(0,n)};
+const prPic=w=>/^\d+$/.test(w.pic)?`<b class="num">${w.pic}</b>`:w.pic;
+function prGain(n){S.pts+=n;save();hud();const d=document.createElement('div');d.className='pts';d.textContent='+'+n;document.body.appendChild(d);setTimeout(()=>d.remove(),1300)}
+function openPractice(){
+  if(!lvl2())PRS.lv=1;if(PRS.th&&WT[PRS.th][1]!==PRS.lv)PRS.th='';
+  const st=S.prac||{};
+  $('layer').innerHTML=`<div class="sheet" id="sh"><div class="card"><h2>📚 Het woordenhoekje</h2><p class="note">Hier kun je altijd oefenen. Kies een level, een onderwerp en een spel.</p>
+   <div class="tabs"><button data-lv="1" aria-pressed="${PRS.lv===1}">Level 1</button><button data-lv="2" aria-pressed="${PRS.lv===2}" ${lvl2()?'':'disabled'}>Level 2 ${lvl2()?'':'🔒'}</button></div>
+   <div class="chips"><button data-th="" aria-pressed="${!PRS.th}">✨ Alles</button>${Object.entries(WT).filter(([k,v])=>v[1]===PRS.lv).map(([k,v])=>`<button data-th="${k}" aria-pressed="${PRS.th===k}">${v[2]} ${v[0]}</button>`).join('')}</div>
+   <div class="opts">${GAMES.map(g=>`<button class="opt" data-g="${g[0]}">${g[1]}<small>${g[2]}<br>${'★'.repeat(st[PRS.lv+g[0]]||0)}${'☆'.repeat(3-(st[PRS.lv+g[0]]||0))}</small></button>`).join('')}</div>
+   ${lvl2()?'':'<p class="note">Level 2 gaat open als je de hele speurtocht van level 1 hebt gedaan.</p>'}
+   <button class="btn alt" data-x>Terug</button></div></div>`;
+  say([['Le coin des mots !','fr',1.1]]);
+  $('sh').onclick=e=>{const b=e.target.closest('button');if(e.target.id==='sh'||(b&&b.dataset.x!==undefined)){$('layer').innerHTML='';return}if(!b||b.disabled)return;
+    if(b.dataset.lv){PRS.lv=+b.dataset.lv;PRS.th='';openPractice()}else if(b.dataset.th!==undefined){PRS.th=b.dataset.th;openPractice()}else if(b.dataset.g)prStart(b.dataset.g)};
+}
+function prStart(g){
+  const G=GAMES.find(x=>x[0]===g),pool=prPool();
+  PR={g,G,pool,i:0,n:g==='memory'||g==='relie'?1:6,err:0,got:0,words:shuf(pool).slice(0,6)};
+  $('layer').innerHTML=`<div class="ov" id="ov" style="--bg:#ffe08a"><div class="stage" style="height:min(22vh,190px)">
+    <button class="close" id="cls" aria-label="Terug">✕</button><div class="ttl">${G[3]}<div style="font-size:16px;font-weight:600">${G[2]}</div></div>${person(CH.tim)}<div class="prog" id="prog"></div></div>
+   <div class="panel" id="pan"></div></div>`;
+  $('cls').onclick=()=>{stopSay();try{rec&&rec.abort()}catch(e){}PR=null;openPractice()};
+  prStep();
+}
+function prDots(){$('prog').innerHTML=PR.n>1?Array.from({length:PR.n},(_,i)=>`<i class="${i<=PR.i?'on':''}"></i>`).join(''):''}
+function prNext(){PR.i++;if(PR.i>=PR.n)prEnd();else prStep()}
+function prStep(){
+  if(!PR)return;prDots();const pan=$('pan'),w=PR.words[PR.i%PR.words.length];
+  const again=t=>`<button class="btn alt sm" id="again">${SPK} ${t||'Nog eens'}</button>`;
+  if(PR.g==='ecoute'){
+    const opts=shuf([w,...prOthers(w,3,PR.pool)]);let tries=0;
+    pan.innerHTML=`<p class="f" style="font-size:20px">Luister. Welk plaatje is het?</p><div class="row">${again()}</div><div class="opts">${opts.map((o,i)=>`<button class="opt" data-i="${i}">${prPic(o)}</button>`).join('')}</div><div class="fb" id="fb"></div>`;
+    const play=()=>say([[w.fr,'fr',1.05]]);play();$('again').onclick=play;
+    pan.querySelector('.opts').onclick=e=>{const b=e.target.closest('.opt');if(!b||PR.lock)return;const o=opts[+b.dataset.i];
+      if(o===w){b.classList.add('good');PR.lock=1;prGain(tries?3:5);fb('Oui ! '+w.fr,'ok');say([['Oui ! '+w.fr+' !','fr',1.1]]).then(()=>{PR&&(PR.lock=0,prNext())})}
+      else{tries++;PR.err++;b.classList.add('bad');fb('Non… écoute encore !','no');say([['Non, ça, c’est '+o.fr+'. Écoute : '+w.fr,'fr',1.05]])}};
+  }else if(PR.g==='vf'){
+    const ok=Math.random()<.5,heard=ok?w:prOthers(w,1,PR.pool)[0]||w,truth=heard===w;
+    pan.innerHTML=`<div class="act" style="font-size:96px">${prPic(w)}</div><p class="f" style="font-size:20px">Luister. Klopt het?</p><div class="row">${again()}</div>
+     <div class="row"><button class="btn vf" data-v="1">👍 Vrai</button><button class="btn vf no" data-v="0">👎 Faux</button></div><div class="fb" id="fb"></div>`;
+    const play=()=>say([[heard.fr+' ?','fr',1.05]]);play();$('again').onclick=play;
+    pan.querySelectorAll('.vf').forEach(b=>b.onclick=()=>{if(PR.lock)return;PR.lock=1;const said=b.dataset.v==='1';
+      if(said===truth){prGain(5);fb(truth?'Oui, c’est vrai !':'Oui, c’est faux !','ok')}else{PR.err++;fb(truth?'Si, c’est vrai !':'Non, c’est faux !','no')}
+      say([[(said===truth?'Bravo ! ':'')+'C’est '+w.fr+' !','fr',1.1]]).then(()=>{PR&&(PR.lock=0,prNext())})});
+  }else if(PR.g==='dis'){
+    const keys=w.fr.toLowerCase().split(/[\s'’-]+/).filter(x=>x.length>2&&!['les','une','des'].includes(x));if(!keys.length)keys.push(w.fr);let tries=0;
+    pan.innerHTML=`<div class="act" style="font-size:96px">${prPic(w)}</div><div class="bub"><div class="nl" style="margin:0 0 6px">Zeg in het Frans: ${esc(w.nl)}</div><div class="fr">${esc(w.fr)}</div></div>
+     <div class="row">${again('Luister')}</div>
+     ${micOK?`<button class="mic" id="mic" aria-label="Spreek">${MIC}</button><div class="heard" id="heard">Tik op de microfoon en zeg het!</div>`:'<div class="heard">Zeg het hardop. Papa of mama tikt als het gelukt is.</div>'}
+     <div class="fb" id="fb"></div><button class="${micOK?'parent':'btn sun'}" id="ok">${micOK?'Ouder: hij/zij zei het goed':'Ik zei het! ✔'}</button>`;
+    const play=()=>say([[w.fr,'fr',1.1]]);play();$('again').onclick=play;
+    const good=n=>{if(PR.lock)return;PR.lock=1;prGain(n);fb('Très bien !','ok');say([['Très bien !','fr',1.2]]).then(()=>{PR&&(PR.lock=0,prNext())})};
+    $('ok').onclick=()=>good(5);
+    if(micOK)$('mic').onclick=()=>{stopSay();const btn=$('mic'),hd=$('heard');if(rec){try{rec.abort()}catch(e){}return}
+      rec=new SR();rec.lang='fr-FR';rec.maxAlternatives=5;rec.interimResults=false;
+      rec.onstart=()=>{btn.classList.add('on');hd.textContent='Ik luister…'};
+      rec.onresult=e=>{const alts=[...e.results[0]].map(a=>a.transcript);hd.textContent='Ik hoorde: “'+alts[0]+'”';
+        if(match(alts,w.fr,keys))good(tries?5:8);else{tries++;PR.err++;if(tries>=3){fb('Goed geprobeerd! 👍','ok');say([['Bien essayé !','fr',1.2]]).then(()=>PR&&prNext())}else{fb('Presque ! Encore une fois ?','no');say([['Presque ! '+w.fr,'fr',1.1]])}}};
+      rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){micOK=false;prStep()}else if(e.error==='no-speech')hd.textContent='Ik hoorde niks. Tik en probeer nog eens!';else if(e.error==='network')hd.textContent='Spraakherkenning heeft internet nodig. Papa of mama kan tikken.'};
+      rec.onend=()=>{btn&&btn.classList.remove('on');rec=null};try{rec.start()}catch(e){rec=null}};
+  }else if(PR.g==='memory'){
+    const ws=shuf(PR.pool).slice(0,4),cards=shuf([...ws.map(w=>({w,t:'pic'})),...ws.map(w=>({w,t:'word'}))]);let open=[],done=0;
+    pan.innerHTML=`<p class="f" style="font-size:20px">Zoek het plaatje en het woord dat erbij hoort.</p><div class="mgrid">${cards.map((c,i)=>`<button class="mc" data-i="${i}" aria-label="kaart">?</button>`).join('')}</div><div class="fb" id="fb"></div>`;
+    pan.querySelector('.mgrid').onclick=e=>{const b=e.target.closest('.mc');if(!b||b.classList.contains('open')||open.length>=2)return;const c=cards[+b.dataset.i];
+      b.classList.add('open');b.classList.toggle('word',c.t==='word');b.innerHTML=c.t==='pic'?prPic(c.w):esc(c.w.fr);say([[c.w.fr,'fr',1.1]]);open.push([b,c]);
+      if(open.length===2){const [[b1,c1],[b2,c2]]=open;
+        if(c1.w===c2.w&&c1.t!==c2.t){b1.classList.add('good');b2.classList.add('good');open=[];done++;prGain(5);if(done===4)setTimeout(()=>PR&&prNext(),900)}
+        else{PR.err++;setTimeout(()=>{[b1,b2].forEach(x=>{x.classList.remove('open','word');x.textContent='?'});open=[]},1100)}}};
+  }else if(PR.g==='relie'){
+    const ws=shuf(PR.pool).slice(0,4),L=shuf(ws),R=shuf(ws);let sel=null,done=0;
+    pan.innerHTML=`<p class="f" style="font-size:20px">Tik op een plaatje en dan op het woord dat erbij hoort.</p><div class="rlk"><div>${L.map((w,i)=>`<button class="rp" data-l="${i}">${prPic(w)}</button>`).join('')}</div><div>${R.map((w,i)=>`<button class="rw" data-r="${i}">${esc(w.fr)}</button>`).join('')}</div></div><div class="fb" id="fb"></div>`;
+    const cols=['#ffd23f','#7fd0f0','#ffb3a8','#a8e07a'];
+    pan.querySelector('.rlk').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
+      if(b.dataset.l!==undefined){pan.querySelectorAll('.rp').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');sel=[b,L[+b.dataset.l]];say([[sel[1].fr,'fr',1.1]]);return}
+      const w=R[+b.dataset.r];say([[w.fr,'fr',1.1]]);if(!sel){fb('Tik eerst op een plaatje','no');return}
+      if(sel[1]===w){const c=cols[done];[sel[0],b].forEach(x=>{x.disabled=true;x.classList.remove('sel');x.style.background=c;x.style.borderColor=c});sel=null;done++;prGain(5);fb('Oui !','ok');if(done===4)setTimeout(()=>PR&&prNext(),900)}
+      else{PR.err++;b.classList.add('bad');setTimeout(()=>b.classList.remove('bad'),600);fb('Non… essaie encore !','no')}};
+  }
+}
+function prEnd(){
+  const stars=PR.err===0?3:PR.err<=2?2:1,k=PRS.lv+PR.g;S.prac=S.prac||{};S.prac[k]=Math.max(S.prac[k]||0,stars);prGain(stars*5);
+  $('pan').innerHTML=`<h2 style="font-size:34px">Bravo${S.name?' '+esc(S.name):''} !</h2><div class="act" style="font-size:64px;color:#e0a526">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
+   <div class="row"><button class="btn sun" id="pa">Nog een keer</button><button class="btn" id="pb">Ander spel</button></div>`;
+  confetti();say([[stars===3?'Parfait !':'Bravo !','fr',1.2]]);
+  const g=PR.g;$('pa').onclick=()=>prStart(g);$('pb').onclick=()=>{PR=null;openPractice()};
+}
+
 /* ---------- HUD + sheets ---------- */
 function hud(){
-  $('pts').textContent=S.pts;const qi=questIdx();$('qn').textContent=qi<0?'✔':(qi+1)+'/'+QUEST.length;const pc=pieceCount();$('pcn').textContent=pc+'/9';
+  $('pts').textContent=S.pts;const qi=questIdx();$('qn').textContent=qi<0?'✔':(lvl2()?'L2 · ':'')+(qi+1)+'/'+questList().length;const pc=pieceCount();$('pcn').textContent=pc+'/9';
   $('mini').innerHTML=PIECES.map(a=>`<i class="${S.done[a]?'on':''}"></i>`).join('');
   $('whoName').textContent=S.name||'Le Castelet';$('whoPic').innerHTML=S.setup?person(meChar()):'';
   if(W3&&W3.active)W3.refresh();
@@ -940,7 +1148,7 @@ function show3D(){
 }
 function hide3D(){if(W3)W3.hide();$('wrap').hidden=false;vwBtn()}
 $('vw').onclick=()=>{if(W3&&W3.active){S.view='map';save();hide3D();renderMap();follow(false)}else{S.view='3d';save();show3D()}};
-const GAME={get S(){return S},save,QUEST,questCur,PITCHES,MH,NODES,EDGES,LOCS,TREASURE,CH,ACTS,PIECES,pieceCount,pitchXY,route,numFR,say,campMap,
+const GAME={get S(){return S},save,QUEST,questCur,visActs,PITCHES,MH,NODES,EDGES,LOCS,TREASURE,CH,ACTS,PIECES,pieceCount,pitchXY,route,numFR,say,campMap,
   openAct,openLoc,goOut(){S.where='out';S.pos={out:1,p:ROUTE[0]};save();hide3D();renderMap();follow(false);say([['On part en voiture !','fr',1],['We gaan met de auto op pad!','nl']])}};
 const ro=new ResizeObserver(()=>sizeMap());ro.observe($('box'));
 

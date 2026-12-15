@@ -689,7 +689,7 @@ export function create(G, host){
     for(const n of npcs){
       if(n.id==='sortie'){n.mk.userData.on=false;continue}
       if(n.id==='tresor'){n.mk.userData.on=chest.visible&&!G.S.treasure;continue}
-      const all=n.loc.acts.every(a=>done[a]);n.mk.userData.on=true;const isQ=qc&&qc.loc===n.id;const want=isQ?'?':all?'★':'!';
+      const all=(G.visActs?G.visActs(n.loc):n.loc.acts).every(a=>done[a]);n.mk.userData.on=true;const isQ=qc&&qc.loc===n.id;const want=isQ?'?':all?'★':'!';
       if(n.mk.userData.t!==want){const nm=mark(want,isQ?'#ffd23f':all?'#e0a526':'#ff4b3e');n.mk.material=nm.material;n.mk.userData.t=want}
       n.mk.scale.setScalar(isQ?.8:.5);
     }
