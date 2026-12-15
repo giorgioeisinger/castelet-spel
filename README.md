@@ -15,3 +15,6 @@ Lopen: tik op de grond of gebruik de joystick linksonder (omhoog = vooruit, opzi
 Rechtsboven wissel je tussen de camera achter het kind en door de ogen van het kind.
 De camping loopt af naar de rivier: een stenen muur met hellingen bij de paden, plaatsen op terrassen. De hoogtes zijn geschat.
 In het zwembad kun je springen en zwemmen; wie in de rivier springt, drijft weg en gaat met een knop terug naar de speeltuin.
+
+## Speurtocht
+De kompasknop 🧭 bovenin toont de volgende opdracht. De 14 opdrachten staan in een vaste volgorde (`QUEST` in `index.html`), van groeten en tellen tot bestellen, het weer en het lichaam. Na elke opdracht krijgt het kind een hint (Frans en Nederlands) naar de volgende persoon. In 3D wijzen een gele pijl bij het kind en een lichtzuil bij de persoon de weg. Een opdracht die al gedaan is, wordt overgeslagen.

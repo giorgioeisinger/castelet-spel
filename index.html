@@ -55,6 +55,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
 .loc .ring{transition:transform .2s}
 @keyframes bob{50%{transform:translateY(-10px)}}
 .loc.new .bob{animation:bob 1.6s ease-in-out infinite}
+.loc.quest .bob{animation:bob 1.1s ease-in-out infinite}
+.qhint{background:#fff6d8;border:3px solid #ffd23f;border-radius:20px;padding:12px 14px;margin:8px 0 12px;text-align:left;font-size:17px;line-height:1.35}
+.qhint .fr{font-family:Fredoka;font-weight:600;font-size:21px;color:#1b2440;margin:4px 0}
+.opt.quest{border-color:#ffd23f;background:#fff6d8}
 .pitch{cursor:pointer}
 .picking .pitch rect{stroke:#ffd23f}
 #me.walk .legs{animation:bob .3s infinite}
@@ -142,6 +146,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
   <div class="hud">
     <button class="who" id="who" aria-label="Instellingen"><span id="whoPic"></span><span id="whoName">Le Castelet</span></button>
     <div class="pills">
+      <button class="pill" id="qst" title="Speurtocht">🧭 <b id="qn">1</b></button>
       <span class="pill" title="Punten">⭐ <b id="pts">0</b></span>
       <button class="pill" id="pcs" title="Stukjes schatkaart"><span class="mini" id="mini"></span><b id="pcn">0/9</b></button>
     </div>
@@ -197,7 +202,7 @@ const ACTS={
   ['t','Oh là là ! Ma carte au trésor est en neuf morceaux !','Oh jee! Mijn schatkaart is in negen stukjes gescheurd. De stukjes liggen overal op de camping.'],
   ['t','Parle français avec tout le monde, et tu gagnes un morceau !','Praat Frans met iedereen op de camping. Bij elke opdracht krijg je een stukje van de kaart, en punten!'],
   ['s','Oui, Gaston !','Zeg: Ja, Gaston!',['oui','gaston']],
-  ['t','Super ! Tape sur la carte pour marcher. À bientôt !','Super! Tik op de kaart om te lopen. Begin bij de receptie, bij de ingang. Tot snel!']]},
+  ['t','Super ! Tape sur la carte pour marcher. À bientôt !','Super! Loop over de camping en volg de speurtocht. Op het kompas 🧭 bovenin zie je waar je heen moet. Begin bij de receptie, bij de ingang. Tot snel!']]},
  accueil:{who:'camille',bg:'#9ad8c9',fr:"L'accueil",piece:1,steps:[
   ['t','Bonjour ! Bienvenue au Castelet !','Goedendag! Welkom op Le Castelet!'],
   ['s','Bonjour !','Zeg: Bonjour!',['bonjour','bonjou']],
@@ -309,6 +314,37 @@ const ACTS={
   ['t','Voilà ta maison de vacances ! Numéro {num}.','Hier slaap jij! Plaats nummer {n}.'],
   ['s','J’habite au numéro {num} !','Zeg: Ik woon op nummer …',['{n}','{num}','numero']],
   ['p','Où est {kindfr} ?','Waar slaap jij?',[['🏕️','la tente'],['🏠','le mobil-home'],['🚐','le camping-car']],'kind']]},
+ cache:{who:'lea',bg:'#c9f0a0',fr:'Cache-cache',steps:[
+  ['t','Coucou ! On joue à cache-cache ?','Hoi! Zullen we verstoppertje spelen?'],
+  ['s','Oui ! Je compte !','Zeg: Ja! Ik tel!',['oui','compte']],
+  ['t',"Ferme les yeux et compte jusqu'à dix !",'Doe je ogen dicht en tel tot tien!'],
+  ['s','Un, deux, trois, quatre, cinq…','Tel mee: één, twee, drie, vier, vijf',['un','deux','trois','quatre','cinq']],
+  ['s','Six, sept, huit, neuf, dix !','Tel verder: zes, zeven, acht, negen, tien',['six','sept','huit','neuf','dix']],
+  ['s',"Prête ou pas, j'arrive !",'Zeg: Klaar of niet, ik kom eraan!',['arrive','prete','pas']],
+  ['p',"Où est Léa ? Derrière l'arbre !",'Waar zit Léa verstopt?',[['🛝','derrière le toboggan'],['🌳',"derrière l'arbre"],['⛺','derrière la tente']],1],
+  ['s','Je te vois !','Zeg: Ik zie je!',['vois','voit']],
+  ['p',"Combien d'enfants jouent ? Sept !",'Tik op het goede getal',[['6️⃣','six'],['7️⃣','sept'],['🔟','dix']],1],
+  ['p','Et maintenant… dix !','En nu… tien!',[['🔟','dix'],['4️⃣','quatre'],['9️⃣','neuf']],0],
+  ['t','Bravo ! Tu comptes très bien !','Bravo! Jij kunt heel goed tellen!']]},
+ soif:{who:'hugo',bg:'#a8e6ff',fr:"J'ai soif !",steps:[
+  ['t','Ouf, il fait chaud ! Tu as soif ?','Pfoe, wat is het warm! Heb je dorst?'],
+  ['s',"Oui, j'ai soif !",'Zeg: Ja, ik heb dorst!',['soif']],
+  ['c',"Tu veux de l'eau, du jus d'orange ou une limonade ?",'Wat wil je drinken? Kies maar',[['💧',"de l'eau",'eau'],['🍊',"du jus d'orange",'orange'],['🍋','une limonade','limonade']]],
+  ['s',"Je voudrais {x}, s'il vous plaît.",'Zeg: Ik wil graag … alsjeblieft',['{k}','voudrais','plait']],
+  ['t','Et tu as faim ?','En heb je honger?'],
+  ['s',"Oui, j'ai faim !",'Zeg: Ja, ik heb honger!',['faim','fin']],
+  ['p','Une crêpe, des frites ou une pizza ? Montre-moi les frites !','Tik op de patat',[['🥞','une crêpe'],['🍟','des frites'],['🍕','une pizza']],1],
+  ['s','Merci beaucoup !','Zeg: Heel erg bedankt!',['merci','beaucoup']]]},
+ soleil:{who:'pierre',bg:'#ffe58a',fr:'Le soleil',steps:[
+  ['t','Bonjour ! Quel beau temps ! Il fait chaud !','Goedendag! Wat een mooi weer! Het is warm!'],
+  ['s','Il fait beau !','Zeg: Het is mooi weer!',['beau','fait']],
+  ['p','Attention au soleil ! Où est le chapeau ?','Pas op voor de zon! Waar is de pet?',[['🧢','le chapeau'],['🕶️','les lunettes'],['🧴','la crème solaire']],0],
+  ['p','Et la crème solaire ?','En de zonnebrand?',[['🕶️','les lunettes'],['🧴','la crème solaire'],['🧢','le chapeau']],1],
+  ['p','Et les lunettes de soleil ?','En de zonnebril?',[['🧴','la crème solaire'],['🧢','le chapeau'],['🕶️','les lunettes de soleil']],2],
+  ['p','Regarde le ciel… Il fait soleil !','Kijk naar de lucht. Welk plaatje hoort bij: de zon schijnt?',[['🌧️','il pleut'],['☀️','il fait soleil'],['⛈️',"l'orage"]],1],
+  ['s','Il fait soleil !','Zeg: De zon schijnt!',['soleil']],
+  ['t','Bonne journée !','Fijne dag!'],
+  ['s','Bonne journée, monsieur !','Zeg: Fijne dag, meneer!',['journee','bonne']]]},
  /* outside the campsite */
  boulangerie:{who:'rose',bg:'#ffd9a8',fr:'La boulangerie',piece:0,steps:[
   ['t','Bonjour ! Qu’est-ce que tu veux ?','Goedendag! Wat wil je hebben?'],
@@ -358,15 +394,46 @@ const ACTS={
   ['t','Bravo {name} ! Tu es le champion du Castelet !','Bravo! Jij bent de kampioen van Le Castelet!']]}
 };
 const PIECES=['accueil','glace','pain','disco','piscine','club','jeux','foot','riviere'];
+/* de speurtocht: vaste volgorde, van makkelijk naar moeilijker. nl/fr = de hint die naar deze opdracht leidt */
+const QUEST=[
+ {act:'accueil',loc:'accueil',fr:"Va à l'accueil, à l'entrée du camping !",nl:'Ga naar de receptie bij de ingang, naast de bar. Daar werkt Camille. Zeg maar bonjour!'},
+ {act:'cache',loc:'jeux',fr:"Léa joue à cache-cache aux jeux, près de la rivière !",nl:'Léa wil verstoppertje spelen. Ze is bij de speeltuin, beneden bij de rivier. Kun jij tot tien tellen?'},
+ {act:'piscine',loc:'piscine',fr:'Inès est à la piscine. Plouf !',nl:'Inès is bij het zwembad. Ze zoekt ballen in allerlei kleuren.'},
+ {act:'glace',loc:'bar',fr:'Miam ! Une glace au bar ?',nl:'Tijd voor een ijsje! Ga naar Hugo achter de bar. De bar kijkt uit op het treinspoor.'},
+ {act:'club',loc:'club',fr:'Tim est au mini-club, la maison avec les deux tours !',nl:'Tim van de mini-club heeft hulp nodig. Zoek het gebouw met de twee ronde torens.'},
+ {act:'jeux',loc:'jeux',fr:'Léa veut encore jouer avec toi !',nl:'Léa wil nog een keer met je spelen. Ze wil weten hoe oud je bent.'},
+ {act:'foot',loc:'foot',fr:'Nathan joue au foot. Va au terrain !',nl:'Nathan speelt voetbal op het sportveld met de hoge hekken, bij de rivier.'},
+ {act:'soif',loc:'bar',fr:"Il fait chaud… Tu as soif ? Va au bar !",nl:'Na het voetballen heb je vast dorst. Ga terug naar Hugo bij de bar.'},
+ {act:'soleil',loc:'petanque',fr:'Pierre joue à la pétanque, près de la piscine.',nl:'Meneer Pierre speelt jeu de boules naast het zwembad. Hij praat graag over het weer.'},
+ {act:'fitness',loc:'fitness',fr:'On fait du sport ? Le fitness est en bas, près de la rivière.',nl:'De coach wacht bij de sporttoestellen op het grasveld beneden bij de rivier.'},
+ {act:'pain',loc:'bar',fr:'Le soir, on commande le pain au bar.',nl:'Het wordt avond. Bestel bij Hugo het brood voor morgenochtend.'},
+ {act:'disco',loc:'bar',fr:"C'est l'heure de la mini-disco !",nl:'Het is tijd voor de mini-disco op het terras van de bar! Tim wacht op je.'},
+ {act:'sanitaire',loc:'sanitaire',fr:'Avant de dormir, on se brosse les dents !',nl:'Voor het slapen gaan poets je je tanden. Ga naar het wc-gebouw met de gele band.'},
+ {act:'riviere',loc:'riviere',fr:"Gaston t'attend à la rivière !",nl:'Gaston de kikker wacht op zijn steen in de rivier.'}];
+const questIdx=()=>{const i=QUEST.findIndex(q=>!S.done[q.act]);return i};
+const questCur=()=>{const i=questIdx();return i<0?null:QUEST[i]};
+function questWho(q){const c=CH[ACTS[q.act].who];return c?c.n:''}
+function questSay(q){return say([[q.fr,'fr',1.05],S.nlHelp?[q.nl,'nl']:null])}
+function questGo(q){$('layer').innerHTML='';if(W3&&W3.active){W3.goTo(q.loc)}else{const l=LOCS.find(o=>o.id===q.loc);if(l&&S.where==='camp')walk(route(pos,[l.x,l.y+70]),()=>openLoc(l))}}
+function questSheet(){
+  const q=questCur();
+  $('layer').innerHTML=`<div class="sheet" id="sh"><div class="card"><h2>🧭 De speurtocht</h2>
+   ${q?`<p class="note">Opdracht ${questIdx()+1} van ${QUEST.length}</p><div class="qhint"><b>${esc(questWho(q))} · ${esc(ACTS[q.act].fr)}</b><div class="fr">${esc(q.fr)}</div><div>${esc(q.nl)}</div></div>
+   <div class="row"><button class="btn alt sm" id="qs">${SPK} Luister</button><button class="btn" id="qg">Breng me erheen ▶</button></div>`
+   :`<p class="f" style="font-size:20px">Je hebt de hele speurtocht gedaan! ${pieceCount()>=9&&!S.treasure?'De schat ligt bij de rivier. Zoek de kist!':'Super!'}</p>`}
+   <button class="btn alt" data-x>Verder spelen</button></div></div>`;
+  if(q){$('qs').onclick=()=>questSay(q);$('qg').onclick=()=>questGo(q);questSay(q)}
+  $('sh').onclick=e=>{if(e.target.closest('[data-x]')||e.target.id==='sh')$('layer').innerHTML=''};
+}
 
 /* map locations */
 const LOCS=[
  {id:'accueil',fr:"L'accueil",x:1080,y:968,em:'🛎️',acts:['accueil']},
- {id:'bar',fr:'Le bar',x:1232,y:968,em:'🍦',acts:['glace','pain','disco']},
+ {id:'bar',fr:'Le bar',x:1232,y:968,em:'🍦',acts:['glace','soif','pain','disco']},
  {id:'piscine',fr:'La piscine',x:1178,y:770,em:'🏊',acts:['piscine']},
- {id:'petanque',fr:'Pétanque',x:1278,y:812,em:'⚪',acts:['petanque']},
+ {id:'petanque',fr:'Pétanque',x:1278,y:812,em:'⚪',acts:['petanque','soleil']},
  {id:'club',fr:'Le mini-club',x:1185,y:600,em:'🎨',acts:['club']},
- {id:'jeux',fr:'Les jeux',x:655,y:735,em:'🛝',acts:['jeux']},
+ {id:'jeux',fr:'Les jeux',x:655,y:735,em:'🛝',acts:['cache','jeux']},
  {id:'foot',fr:'Le foot',x:650,y:1160,em:'⚽',acts:['foot']},
  {id:'fitness',fr:'Fitness',x:600,y:1420,em:'💪',acts:['fitness']},
  {id:'pump',fr:'Pumptrack',x:615,y:1785,em:'🚲',acts:['pump']},
@@ -389,7 +456,7 @@ const OUT=[
 
 /* ---------- state ---------- */
 const KEY='castelet-v1';
-const DEF={setup:0,name:'',age:6,color:'#ff4b3e',pitch:0,kind:'tente',nlHelp:true,slow:false,pts:0,done:{},pos:null,zoom:0,where:'camp',seen:{}};
+const DEF={setup:0,gender:'',name:'',age:6,color:'#ff4b3e',pitch:0,kind:'tente',nlHelp:true,slow:false,pts:0,done:{},pos:null,zoom:0,where:'camp',seen:{}};
 let S=Object.assign({},DEF);
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -520,7 +587,8 @@ function campMap(pick){
 function locSVG(l){
   const dn=l.acts.length&&l.acts.every(a=>S.done[a]);
   const isNew=l.acts.some(a=>PIECES.includes(a)&&!S.done[a])||l.id==='tresor';
-  return `<g class="loc ${isNew?'new':''}" data-loc="${l.id}" transform="translate(${l.x} ${l.y})"><g class="bob"><circle r="58" fill="#000" opacity=".18" cy="8"/><circle r="56" fill="${l.id==='tresor'?'#ffd23f':'#fff'}" stroke="${dn?'#e0a526':l.out?'#2463eb':'#ff4b3e'}" stroke-width="9"/><text y="21" text-anchor="middle" font-size="58">${l.em}</text>${dn?'<circle cx="42" cy="-42" r="20" fill="#e0a526" stroke="#fff" stroke-width="4"/><text x="42" y="-33" text-anchor="middle" font-size="24" fill="#fff">★</text>':''}</g><rect x="-80" y="64" width="160" height="40" rx="20" fill="rgba(27,36,64,.85)"/><text y="92" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="26" fill="#fff">${esc(l.fr)}</text></g>`;
+  const qc=questCur(),isQ=qc&&qc.loc===l.id&&S.where==='camp';
+  return `<g class="loc ${isNew?'new':''} ${isQ?'quest':''}" data-loc="${l.id}" transform="translate(${l.x} ${l.y})"><g class="bob"><circle r="58" fill="#000" opacity=".18" cy="8"/><circle r="56" fill="${l.id==='tresor'?'#ffd23f':'#fff'}" stroke="${isQ?'#ffd23f':dn?'#e0a526':l.out?'#2463eb':'#ff4b3e'}" stroke-width="${isQ?14:9}"/>${isQ?'<text x="-44" y="-34" font-size="40">🧭</text>':''}<text y="21" text-anchor="middle" font-size="58">${l.em}</text>${dn?'<circle cx="42" cy="-42" r="20" fill="#e0a526" stroke="#fff" stroke-width="4"/><text x="42" y="-33" text-anchor="middle" font-size="24" fill="#fff">★</text>':''}</g><rect x="-80" y="64" width="160" height="40" rx="20" fill="rgba(27,36,64,.85)"/><text y="92" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="26" fill="#fff">${esc(l.fr)}</text></g>`;
 }
 function outMap(){
   const R=ROUTE.map(p=>p.join(' ')).join(' L');
@@ -613,7 +681,7 @@ let A=null; // running activity
 function openLoc(l){
   if(l.acts.length===1)return openAct(l.acts[0]);
   const html=`<div class="sheet" id="sh"><div class="card"><h2>${esc(l.fr)}</h2><p class="note">Wat wil je doen?</p>
-   <div class="opts">${l.acts.map(a=>`<button class="opt" data-a="${a}">${{glace:'🍦',pain:'🥐',disco:'🪩'}[a]||'⭐'}<small>${esc(ACTS[a].fr)}${S.done[a]?' ★':''}</small></button>`).join('')}</div>
+   <div class="opts">${l.acts.map(a=>`<button class="opt ${(questCur()||{}).act===a?'quest':''}" data-a="${a}">${{glace:'🍦',pain:'🥐',disco:'🪩',soif:'🥤',cache:'🙈',jeux:'🛝',soleil:'☀️',petanque:'⚪'}[a]||'⭐'}<small>${(questCur()||{}).act===a?'🧭 ':''}${esc(ACTS[a].fr)}${S.done[a]?' ★':''}</small></button>`).join('')}</div>
    <button class="btn alt" data-x>Terug</button></div></div>`;
   $('layer').innerHTML=html;say([[l.fr+' !','fr',1]]);
   $('sh').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.a)openAct(b.dataset.a);else $('layer').innerHTML=''};
@@ -695,8 +763,10 @@ function listen(target,keys){
   try{rec.start()}catch(e){rec=null}
 }
 function finish(){
-  const id=A.id,act=A.act,first=!S.done[id];
+  const id=A.id,act=A.act,first=!S.done[id],wasQ=(questCur()||{}).act===id;
   if(first&&id!=='intro'){S.done[id]=1;gain(act.piece?30:15)}
+  if(wasQ&&first)gain(20);
+  const nq=(wasQ||id==='intro')?questCur():null;
   if(id==='intro')S.seen.intro=1;
   if(id==='tresor')S.treasure=1;
   save();
@@ -705,10 +775,13 @@ function finish(){
   $('pan').innerHTML=`<h2 style="font-size:34px">Bravo${S.name?' '+esc(S.name):''} !</h2>
    ${piece?`<p class="f" style="font-size:22px">Je hebt een stukje van de schatkaart! (${pc} van 9)</p>${tmap()}`:id==='tresor'?`<div class="act">🏅</div><p class="f" style="font-size:22px">Je hebt de schat van Gaston gevonden!</p>`:`<p class="f" style="font-size:22px">+${A.got} punten</p>`}
    ${pc===9&&piece?`<p class="f" style="font-size:20px;color:#c58a12">De kaart is compleet! De schat ligt bij de rivier. Zoek de kist!</p>`:''}
-   <button class="btn" id="cls2">Naar de kaart</button>`;
+   ${nq?`<div class="qhint">🧭 <b>Volgende: ${esc(questWho(nq))}</b><div class="fr">${esc(nq.fr)}</div><div>${esc(nq.nl)}</div></div>`:wasQ?`<div class="qhint">🧭 <b>Je hebt de hele speurtocht gedaan!</b></div>`:''}
+   <div class="row">${nq?`<button class="btn sun" id="qg2">Breng me erheen ▶</button>`:''}<button class="btn${nq?' alt':''}" id="cls2">Naar de kaart</button></div>`;
   $('cls2').onclick=closeAct;
+  if(nq)$('qg2').onclick=()=>{closeAct();questGo(nq)};
   confetti();
-  say([[piece?'Bravo ! Un morceau de la carte !':id==='tresor'?'Bravo ! Tu as trouvé le trésor !':'Bravo !','fr',1.2],piece&&S.nlHelp?['Je hebt een stukje van de schatkaart!','nl']:null]);
+  say([[piece?'Bravo ! Un morceau de la carte !':id==='tresor'?'Bravo ! Tu as trouvé le trésor !':'Bravo !','fr',1.2],piece&&S.nlHelp?['Je hebt een stukje van de schatkaart!','nl']:null,
+       nq?[nq.fr,'fr',1.05]:null,nq&&S.nlHelp?[nq.nl,'nl']:null]);
 }
 function tmap(){
   const on=PIECES.map(a=>!!S.done[a]);
@@ -722,7 +795,7 @@ function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)re
 
 /* ---------- HUD + sheets ---------- */
 function hud(){
-  $('pts').textContent=S.pts;const pc=pieceCount();$('pcn').textContent=pc+'/9';
+  $('pts').textContent=S.pts;const qi=questIdx();$('qn').textContent=qi<0?'✔':(qi+1)+'/'+QUEST.length;const pc=pieceCount();$('pcn').textContent=pc+'/9';
   $('mini').innerHTML=PIECES.map(a=>`<i class="${S.done[a]?'on':''}"></i>`).join('');
   $('whoName').textContent=S.name||'Le Castelet';$('whoPic').innerHTML=S.setup?person(meChar()):'';
   if(W3&&W3.active)W3.refresh();
@@ -732,6 +805,7 @@ $('pcs').onclick=()=>{
   $('layer').innerHTML=`<div class="sheet" id="sh"><div class="card"><h2>De schatkaart van Gaston</h2><p>${pieceCount()} van 9 stukjes gevonden</p>${tmap()}<p class="note">Stukjes zijn te verdienen bij: de receptie, de bar (ijsje, brood, mini-disco), het zwembad, de mini-club, de speeltuin, het voetbalveld en de rivier.</p><button class="btn" data-x>Verder spelen</button></div></div>`;
   $('sh').onclick=e=>{if(e.target.closest('[data-x]')||e.target.id==='sh')$('layer').innerHTML=''};
 };
+$('qst').onclick=questSheet;
 $('who').onclick=()=>{if(!S.setup)return;settings()};
 function settings(){
   $('layer').innerHTML=`<div class="sheet" id="sh"><div class="card left">
@@ -866,7 +940,7 @@ function show3D(){
 }
 function hide3D(){if(W3)W3.hide();$('wrap').hidden=false;vwBtn()}
 $('vw').onclick=()=>{if(W3&&W3.active){S.view='map';save();hide3D();renderMap();follow(false)}else{S.view='3d';save();show3D()}};
-const GAME={get S(){return S},save,PITCHES,MH,NODES,EDGES,LOCS,TREASURE,CH,ACTS,PIECES,pieceCount,pitchXY,route,numFR,say,campMap,
+const GAME={get S(){return S},save,QUEST,questCur,PITCHES,MH,NODES,EDGES,LOCS,TREASURE,CH,ACTS,PIECES,pieceCount,pitchXY,route,numFR,say,campMap,
   openAct,openLoc,goOut(){S.where='out';S.pos={out:1,p:ROUTE[0]};save();hide3D();renderMap();follow(false);say([['On part en voiture !','fr',1],['We gaan met de auto op pad!','nl']])}};
 const ro=new ResizeObserver(()=>sizeMap());ro.observe($('box'));
 
